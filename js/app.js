@@ -295,15 +295,6 @@ function renderPhoneExperience(container, { state, simMode }) {
             ).join("")}
           </div>
         </div>
-        ${
-          !simMode
-            ? `<div class="host-corner-links">
-                <a href="?mode=host" class="tiny-link">Host Screen</a>
-                <span>·</span>
-                <a href="?sim=1" class="tiny-link">Simulator</a>
-              </div>`
-            : ""
-        }
       </div>
     `;
     container.querySelectorAll(".lang-btn").forEach((btn) => {
