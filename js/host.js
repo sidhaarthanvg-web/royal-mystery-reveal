@@ -159,7 +159,6 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
             : ps.claimedBy
             ? "Picking Predictions…"
             : "Not Picked Yet";
-          const langBadge = ps.lang === "ta" ? "தமிழ்" : ps.lang === "kn" ? "ಕನ್ನಡ" : "EN";
           const waveBubble = ps.submitted ? "Ready!" : ps.claimedBy ? "Hi!" : "";
           return `
             <div class="lobby-card ${status}" style="--accent:${p.color}; --soft:${p.softBg}">
@@ -168,7 +167,6 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
                   ${waveBubble ? `<span class="mini-bubble">${waveBubble}</span>` : ""}
                   ${renderAvatarHtml(p, "lg")}
                 </span>
-                <span class="lobby-lang">${langBadge}</span>
               </div>
               <div class="lobby-name">${p.name}</div>
               <div class="lobby-city">${p.city}</div>
