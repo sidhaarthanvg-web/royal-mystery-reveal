@@ -25,6 +25,7 @@ let hostUi = {
   adminOpen: true,
   peekOtherNames: false,
   cinematicActive: false,
+  confirmRevealModal: null, // null | "cinematic" | "direct"
   lastCheerId: null,
   lastRevealFired: false
 };
@@ -32,6 +33,7 @@ let hostUi = {
 export function resetHostUiFlags() {
   hostUi.peekOtherNames = false;
   hostUi.cinematicActive = false;
+  hostUi.confirmRevealModal = null;
   hostUi.lastRevealFired = false;
 }
 
@@ -400,6 +402,14 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
           </div>
         </div>
 
+        ${
+          !isSimulator
+            ? `<div class="live-reveal-warning">
+                ⚠️ <strong>LIVE SEALED MODE:</strong> Clicking Reveal below will unveil <strong>Ani &amp; Sid's REAL NIPT baby gender</strong>. Make sure everyone is watching Google Meet!
+              </div>`
+            : ""
+        }
+
         <div class="host-footer-cta host-cheer-strip">
           ${renderMiniDancerHtml("thatha", { size: "sm", bubble: "Guess it!" })}
           <div class="cta-mid">
@@ -663,6 +673,27 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
       ${adminDrawerHtml}
     </div>
     <div id="cinematicMount"></div>
+    ${
+      hostUi.confirmRevealModal
+        ? `<div class="modal-backdrop" id="revealConfirmBackdrop">
+            <div class="modal-card">
+              <div class="modal-warn-badge">⚠️ LIVE SEALED GENDER WARNING</div>
+              <h2>Real Gender Reveal Ahead!</h2>
+              <p class="modal-copy">
+                You are in <strong>LIVE SEALED MODE</strong>. Proceeding will immediately reveal
+                <strong>Ani &amp; Sid's REAL NIPT baby gender</strong> on screen!
+              </p>
+              <p class="muted small" style="margin-bottom:20px;">
+                Double-check that all 9 family members are watching Google Meet before continuing.
+              </p>
+              <div class="modal-actions">
+                <button class="btn ghost" id="cancelRealRevealBtn">Cancel — Not Yet</button>
+                <button class="btn reveal-btn" id="confirmRealRevealBtn">Yes, Everyone Is Watching — REVEAL!</button>
+              </div>
+            </div>
+          </div>`
+        : ""
+    }
   `;
 
   if (state.lastCheer && state.lastCheer.id !== hostUi.lastCheerId) {
@@ -701,7 +732,28 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
     store.setPhase("cipher");
   });
   container.querySelector("#hostCipherHintBtn")?.addEventListener("click", () => store.advanceCipherHint());
-  container.querySelector("#hostFinalRevealBtn")?.addEventListener("click", () => triggerCinematic(true));
+  container.querySelector("#hostFinalRevealBtn")?.addEventListener("click", () => {
+    if (!isSimulator) {
+      hostUi.confirmRevealModal = "cinematic";
+      rerender();
+      return;
+    }
+    triggerCinematic(true);
+  });
+  container.querySelector("#cancelRealRevealBtn")?.addEventListener("click", () => {
+    hostUi.confirmRevealModal = null;
+    rerender();
+  });
+  container.querySelector("#confirmRealRevealBtn")?.addEventListener("click", () => {
+    const targetMode = hostUi.confirmRevealModal;
+    hostUi.confirmRevealModal = null;
+    if (targetMode === "direct") {
+      store.setPhase("reveal");
+    } else {
+      rerender();
+      triggerCinematic(true);
+    }
+  });
   container.querySelector("#replayWalkoutBtn")?.addEventListener("click", () => triggerCinematic(false));
   container.querySelector("#replayConfettiBtn")?.addEventListener("click", () => {
     playChime("vault_reveal");
@@ -725,7 +777,15 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
   container.querySelector("#downloadPosterBtn")?.addEventListener("click", () => downloadKeepsakePoster(state, cfg));
 
   container.querySelectorAll(".phase-pill").forEach((btn) =>
-    btn.addEventListener("click", () => store.setPhase(btn.dataset.phase))
+    btn.addEventListener("click", () => {
+      const targetPhase = btn.dataset.phase;
+      if (targetPhase === "reveal" && !isSimulator && state.phase !== "reveal") {
+        hostUi.confirmRevealModal = "direct";
+        rerender();
+        return;
+      }
+      store.setPhase(targetPhase);
+    })
   );
   container.querySelectorAll("[data-release]").forEach((btn) =>
     btn.addEventListener("click", () => store.releaseAvatar(btn.dataset.release))
