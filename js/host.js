@@ -1,42 +1,38 @@
 // ============================================================================
-// GOOGLE MEET SHARED HOST BOARD + 10-SEC EA FIFA WALKOUT REVEAL + ADMIN PANEL
+// GOOGLE MEET SHARED HOST BOARD — 3x3 ROYAL VAULT + 9-WORD SECRET PROPHECY
+// + 60FPS CANVAS CINEMATIC REVEAL + 9-CARD ANONYMOUS BABY NAME FLIP GAME
 // ============================================================================
 
 import {
   PLAYERS,
+  PROPHECY_PLAYERS,
   PLAYER_BY_ID,
-  GRID_ROWS,
-  GRID_COLS,
-  CROSSWORD_CELLS,
   REVEAL_PATHS,
-  renderAvatarHtml
+  DANCER_META,
+  SITTING_IMG,
+  renderAvatarHtml,
+  renderMiniDancerHtml,
+  revealedLetterCount
 } from "./puzzles.js";
 import { resolveSealedPath } from "../sealed-config.js";
 import { playChime } from "./games.js";
+import { launchCinematicReveal } from "./cinematic.js";
 
-const ANON_ORDER = ["ajji", "doddappa", "ani", "thatha", "paati", "doddamma", "ajja", "sid"];
+// Shuffled mystery order for the 9 anonymous baby names
+const ANON_ORDER = ["ajji", "revati", "doddappa", "ani", "thatha", "paati", "doddamma", "ajja", "sid"];
 
 let hostUi = {
   adminOpen: true,
   peekOtherNames: false,
-  walkoutActive: false,
-  walkoutStage: 0, // 1: shaking pack, 2: flare 1, 3: flare 2, 4: holographic spin, 5: card reveal drop
+  cinematicActive: false,
   lastCheerId: null,
-  lastRevealFired: false,
-  walkoutTimers: []
+  lastRevealFired: false
 };
 
 export function resetHostUiFlags() {
-  clearWalkoutTimers();
   hostUi.peekOtherNames = false;
-  hostUi.walkoutActive = false;
-  hostUi.walkoutStage = 0;
+  hostUi.cinematicActive = false;
   hostUi.lastRevealFired = false;
-}
-
-function clearWalkoutTimers() {
-  for (const id of hostUi.walkoutTimers) clearTimeout(id);
-  hostUi.walkoutTimers = [];
 }
 
 function getRevealConfig(state, simPathOverride) {
@@ -44,44 +40,25 @@ function getRevealConfig(state, simPathOverride) {
   return { pathKey, cfg: REVEAL_PATHS[pathKey] || REVEAL_PATHS.alpha };
 }
 
-function isCellRevealed(cell, state) {
-  return cell.owners.some((o) => {
-    const ps = state.players[o.playerId];
-    return ps && (ps.unlockedIndices || []).includes(o.index);
-  });
-}
-
-function countTotalProgress(state) {
-  let doneWords = 0;
-  let totalLetters = 0;
-  let unlockedLetters = 0;
+function countVaultProgress(state) {
+  let unlockedTiles = 0;
+  let totalStepsDone = 0;
+  let totalStepsAll = 0;
   for (const p of PLAYERS) {
-    const u = ((state.players[p.id] && state.players[p.id].unlockedIndices) || []).length;
-    totalLetters += p.word.length;
-    unlockedLetters += u;
-    if (u >= p.word.length) doneWords++;
+    const done = ((state.players[p.id] && state.players[p.id].unlockedIndices) || []).length;
+    totalStepsAll += p.totalSteps;
+    totalStepsDone += Math.min(done, p.totalSteps);
+    if (done >= p.totalSteps) unlockedTiles++;
   }
-  return { doneWords, totalWords: PLAYERS.length, unlockedLetters, totalLetters };
+  return { unlockedTiles, totalTiles: PLAYERS.length, totalStepsDone, totalStepsAll };
 }
 
 function fireConfetti(colors) {
   if (typeof window.confetti !== "function") return;
   const end = Date.now() + 2800;
   (function frame() {
-    window.confetti({
-      particleCount: 5,
-      angle: 60,
-      spread: 65,
-      origin: { x: 0, y: 0.7 },
-      colors
-    });
-    window.confetti({
-      particleCount: 5,
-      angle: 120,
-      spread: 65,
-      origin: { x: 1, y: 0.7 },
-      colors
-    });
+    window.confetti({ particleCount: 5, angle: 60, spread: 65, origin: { x: 0, y: 0.7 }, colors });
+    window.confetti({ particleCount: 5, angle: 120, spread: 65, origin: { x: 1, y: 0.7 }, colors });
     if (Date.now() < end) requestAnimationFrame(frame);
   })();
 }
@@ -92,29 +69,25 @@ function spawnFloatingCheer(container, cheer) {
   if (!layer || !p) return;
   const el = document.createElement("div");
   el.className = "floating-cheer";
-  el.style.left = `${15 + Math.random() * 70}%`;
-  el.innerHTML = `<span class="fc-em">${cheer.emoji}</span><span class="fc-name">${p.name}</span>`;
+  el.style.left = `${12 + Math.random() * 72}%`;
+  el.innerHTML = `<span class="fc-avatar dance-celebrate">${renderAvatarHtml(p, "sm")}</span><span class="fc-em">${cheer.emoji}</span><span class="fc-name">${p.name}</span>`;
   layer.appendChild(el);
-  setTimeout(() => el.remove(), 2600);
+  setTimeout(() => el.remove(), 2900);
 }
 
-// ============================================================================
-// EA FIFA ULTIMATE CARD MARKUP (Reusable in Walkout + Grand Reveal Stage)
-// ============================================================================
-
-function renderFifaCardHtml(cfg, { extraClass = "" } = {}) {
+function renderRoyalArchCardHtml(cfg) {
   return `
-    <div class="fifa-card ${extraClass}">
+    <div class="royal-arch-card">
       <div class="fifa-card-shimmer"></div>
-      <div class="fifa-card-border">
-        <div class="fifa-card-header-line">
-          <span>HOUSE SID &amp; ANI</span>
-          <span>13W 4D</span>
+      <div class="royal-arch-inner">
+        <div class="royal-arch-portrait">
+          <img src="${cfg.throneImg}" alt="${cfg.displayTitle} on Royal Throne" />
         </div>
-        <div class="fifa-portrait-wrap full">
-          <img src="${cfg.throneImg}" alt="${cfg.displayTitle} on Royal Throne" class="fifa-portrait" />
+        <div class="royal-arch-meta-bar">
+          <span>HOUSE ANI &amp; SID</span>
+          <span class="meta-dot">·</span>
+          <span>14 WEEKS</span>
         </div>
-
         <div class="fifa-nameplate">
           <div class="fifa-name">${cfg.displayTitle}</div>
           <div class="fifa-subtag">${cfg.banner.en}</div>
@@ -124,70 +97,16 @@ function renderFifaCardHtml(cfg, { extraClass = "" } = {}) {
   `;
 }
 
-// ============================================================================
-// 10-SECOND EA FIFA WALKOUT OVERLAY SEQUENCE
-// ============================================================================
-
-function renderWalkoutOverlayHtml(stage, cfg) {
-  let bodyHtml = "";
-  if (stage === 1) {
-    bodyHtml = `
-      <div class="wo-pack-wrap">
-        <div class="wo-beams"></div>
-        <div class="wo-sealed-pack shaking-pack">
-          <div class="wo-pack-foil"></div>
-          <div class="wo-pack-emblem">S &amp; A</div>
-          <div class="wo-pack-title">ROYAL REVEAL</div>
-          <div class="wo-pack-sub">SEALED EDITION</div>
-        </div>
-        <div class="wo-caption">OPENING SEALED ROYAL PACK…</div>
-      </div>
-    `;
-  } else if (stage === 2) {
-    bodyHtml = `
-      <div class="wo-flare-screen">
-        <div class="wo-flare-bar"></div>
-        <div class="wo-flare-eyebrow">ALL 14 GOLDEN LETTERS DECODED</div>
-        <div class="wo-flare-big">SID &amp; ANI</div>
-        <div class="wo-flare-sub">A NEW CHAPTER BEGINS</div>
-      </div>
-    `;
-  } else if (stage === 3) {
-    bodyHtml = `
-      <div class="wo-flare-screen">
-        <div class="wo-flare-bar gold"></div>
-        <div class="wo-flare-eyebrow">13 WEEKS · 4 DAYS</div>
-        <div class="wo-flare-big">ROYAL HEIR</div>
-        <div class="wo-flare-sub">THE ROYAL THRONE AWAITS</div>
-      </div>
-    `;
-  } else if (stage === 4) {
-    bodyHtml = `
-      <div class="wo-spin-wrap">
-        <div class="wo-beams intense"></div>
-        <div class="wo-hologram-shield">
-          <div class="wo-pack-foil fast"></div>
-          <div class="wo-shield-q">?</div>
-          <div class="wo-shield-sub">APPROACHING THE THRONE…</div>
-        </div>
-      </div>
-    `;
-  } else if (stage === 5) {
-    bodyHtml = `
-      <div class="wo-drop-wrap">
-        <div class="wo-beams intense"></div>
-        <div class="wo-drop-eyebrow">${cfg.banner.en}</div>
-        ${renderFifaCardHtml(cfg, { extraClass: "walkout-slam" })}
-        <div class="wo-drop-multi">${cfg.banner.ta} · ${cfg.banner.kn}</div>
-      </div>
-    `;
-  }
-
+function renderFullBodyDancerHtml(player, idx) {
+  const m = DANCER_META[player.id] || DANCER_META.sid;
   return `
-    <div class="walkout-overlay stage-${stage}" id="walkoutOverlay">
-      <div class="wo-particles"></div>
-      ${bodyHtml}
-      <button class="wo-skip-btn" id="skipWalkoutBtn">Skip →</button>
+    <div class="pixar-dancer-unit" style="--delay:${idx * 140}ms">
+      <span class="speech-bubble gold dancer-bubble">${m.cheer}</span>
+      <div class="pixar-dancer-frame ${m.groove}">
+        <img src="${m.imgA}" alt="${player.name} dance step 1" class="pixar-dancer-img step-a" />
+        <img src="${m.imgB}" alt="${player.name} dance step 2" class="pixar-dancer-img step-b" />
+      </div>
+      <div class="dancer-name">${player.name}</div>
     </div>
   `;
 }
@@ -197,36 +116,39 @@ function renderWalkoutOverlayHtml(stage, cfg) {
 // ============================================================================
 
 export function renderHostScreen(container, { store, state, simPathOverride, isSimulator, syncMode }) {
+  // Never stomp on the active 60fps canvas cinematic overlay if Firebase ticks mid-animation
+  if (hostUi.cinematicActive && document.getElementById("cinematicOverlay")) {
+    return;
+  }
+
   const { cfg } = getRevealConfig(state, simPathOverride);
-  const prog = countTotalProgress(state);
+  const prog = countVaultProgress(state);
 
   const joinedCount = PLAYERS.filter((p) => state.players[p.id]?.claimedBy).length;
   const submittedCount = PLAYERS.filter((p) => state.players[p.id]?.submitted).length;
   const boyVotes = PLAYERS.filter((p) => state.players[p.id]?.prediction === "boy");
   const girlVotes = PLAYERS.filter((p) => state.players[p.id]?.prediction === "girl");
 
-  if (state.phase === "reveal" && !hostUi.lastRevealFired && !hostUi.walkoutActive) {
+  if (state.phase === "reveal" && !hostUi.lastRevealFired) {
     hostUi.lastRevealFired = true;
-    setTimeout(() => {
-      fireConfetti(cfg.theme.confettiColors);
-    }, 150);
+    setTimeout(() => fireConfetti(cfg.theme.confettiColors), 150);
   }
   if (state.phase !== "reveal") {
     hostUi.lastRevealFired = false;
   }
 
-  // ---- MAIN STAGE CONTENT BY PHASE ----
   let stageHtml = "";
 
+  // ---- PHASE 1: LOBBY (9 AVATARS) ----
   if (state.phase === "lobby") {
     stageHtml = `
       <div class="host-hero">
-        <div class="host-eyebrow">HOUSE SID &amp; ANI</div>
+        <div class="host-eyebrow">ANI &amp; SID WELCOME YOU TO</div>
         <h1 class="host-h1">The Royal Mystery</h1>
-        <p class="host-lead">Pick your language, select your avatar, lock in your prediction, and submit your secret baby names.</p>
+        <p class="host-lead">Pick your language, select your avatar, lock in your prediction, and drop your anonymous baby names.</p>
       </div>
 
-      <div class="lobby-grid">
+      <div class="lobby-grid grid-3x3">
         ${PLAYERS.map((p) => {
           const ps = state.players[p.id] || {};
           const status = ps.submitted ? "ready" : ps.claimedBy ? "joined" : "waiting";
@@ -236,10 +158,14 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
             ? "Picking Predictions…"
             : "Not Picked Yet";
           const langBadge = ps.lang === "ta" ? "தமிழ்" : ps.lang === "kn" ? "ಕನ್ನಡ" : "EN";
+          const waveBubble = ps.submitted ? "Ready!" : ps.claimedBy ? "Hi!" : "";
           return `
             <div class="lobby-card ${status}" style="--accent:${p.color}; --soft:${p.softBg}">
               <div class="lobby-top">
-                <span class="lobby-avatar">${renderAvatarHtml(p, "md")}</span>
+                <span class="lobby-avatar ${ps.claimedBy ? "dance-wave" : ""}">
+                  ${waveBubble ? `<span class="mini-bubble">${waveBubble}</span>` : ""}
+                  ${renderAvatarHtml(p, "lg")}
+                </span>
                 <span class="lobby-lang">${langBadge}</span>
               </div>
               <div class="lobby-name">${p.name}</div>
@@ -252,14 +178,15 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
 
       <div class="host-footer-cta">
         <div class="host-progress-note">
-          <strong>${joinedCount}/8</strong> Joined · <strong>${submittedCount}/8</strong> Predictions Locked
+          <strong>${joinedCount}/${PLAYERS.length}</strong> Joined · <strong>${submittedCount}/${PLAYERS.length}</strong> Predictions Locked
         </div>
-        <button class="btn primary lg" id="hostToChartBtn">
-          Show Live Prediction Chart →
-        </button>
+        <button class="btn primary lg" id="hostToChartBtn">Show Live Prediction Chart →</button>
       </div>
     `;
-  } else if (state.phase === "chart") {
+  }
+
+  // ---- PHASE 2: PREDICTION CHART ----
+  else if (state.phase === "chart") {
     const totalVotes = boyVotes.length + girlVotes.length;
     const boyPct = totalVotes ? Math.round((boyVotes.length / totalVotes) * 100) : 50;
     const girlPct = totalVotes ? 100 - boyPct : 50;
@@ -268,14 +195,14 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
       <div class="host-hero compact">
         <div class="host-eyebrow">BEFORE ANY CLUES BEGIN</div>
         <h1 class="host-h1">Family Prediction Chart</h1>
-        <p class="host-lead">Who thinks it's a Little Prince vs a Little Princess? Baby names stay locked anonymously until the finale.</p>
+        <p class="host-lead">Who thinks it's a Little Prince vs a Little Princess? Suggested names stay anonymous until the grand finale.</p>
       </div>
 
       <div class="chart-panel">
         <div class="chart-donut-wrap">
           <div class="chart-donut" style="background: conic-gradient(var(--team-boy) 0% ${boyPct}%, var(--team-girl) ${boyPct}% 100%);">
             <div class="chart-donut-hole">
-              <div class="donut-num">${totalVotes}/8</div>
+              <div class="donut-num">${totalVotes}/${PLAYERS.length}</div>
               <div class="donut-sub">Votes Cast</div>
             </div>
           </div>
@@ -291,9 +218,7 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
             <div class="voter-chips">
               ${
                 boyVotes.length
-                  ? boyVotes
-                      .map((p) => `<span class="voter-chip boy">${renderAvatarHtml(p, "xs")} ${p.name}</span>`)
-                      .join("")
+                  ? boyVotes.map((p) => `<span class="voter-chip boy">${renderAvatarHtml(p, "xs")} ${p.name}</span>`).join("")
                   : `<span class="muted small">No votes yet</span>`
               }
             </div>
@@ -308,9 +233,7 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
             <div class="voter-chips">
               ${
                 girlVotes.length
-                  ? girlVotes
-                      .map((p) => `<span class="voter-chip girl">${renderAvatarHtml(p, "xs")} ${p.name}</span>`)
-                      .join("")
+                  ? girlVotes.map((p) => `<span class="voter-chip girl">${renderAvatarHtml(p, "xs")} ${p.name}</span>`).join("")
                   : `<span class="muted small">No votes yet</span>`
               }
             </div>
@@ -318,84 +241,99 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
         </div>
       </div>
 
-      <div class="host-footer-cta">
-        <button class="btn ghost" id="hostBackLobbyBtn">← Back to Lobby</button>
-        <button class="btn primary lg pulse-glow" id="hostStartGameBtn">
-          Start 8-Player Crossword Mission →
-        </button>
+      <div class="host-footer-cta host-cheer-strip">
+        ${renderMiniDancerHtml("ani", { size: "sm", bubble: "Ready?!" })}
+        <div class="cta-mid">
+          <button class="btn ghost" id="hostBackLobbyBtn">← Back to Lobby</button>
+          <button class="btn primary lg pulse-glow" id="hostStartGameBtn">Unlock the 3×3 Royal Vault →</button>
+        </div>
+        ${renderMiniDancerHtml("sid", { size: "sm", delayMs: 250, bubble: "Let's go!" })}
       </div>
     `;
-  } else if (state.phase === "playing") {
-    const allSolved = prog.doneWords === prog.totalWords;
+  }
+
+  // ---- PHASE 3: 3x3 ROYAL STAINED-GLASS VAULT + 9-WORD SECRET PROPHECY ----
+  else if (state.phase === "playing") {
+    const allUnlocked = prog.unlockedTiles === prog.totalTiles;
     stageHtml = `
       <div class="host-play-header">
         <div>
-          <div class="host-eyebrow">LIVE CROSSWORD BOARD</div>
-          <h1 class="host-h2">The Grand Family Crossword</h1>
+          <div class="host-eyebrow">3×3 ROYAL VAULT · EVERY PHONE UNLOCKS ONE SEAL</div>
+          <h1 class="host-h2">The 9-Word Royal Prophecy</h1>
         </div>
         <div class="play-progress-pill">
-          <strong>${prog.doneWords}/8</strong> Words Solved · <strong>${prog.unlockedLetters}/${prog.totalLetters}</strong> Letters
+          <strong>${prog.unlockedTiles}/${prog.totalTiles}</strong> Vault Tiles Unlocked
         </div>
       </div>
 
-      <div class="play-layout">
-        <div class="crossword-wrap">
-          <div class="crossword-grid" style="grid-template-columns: repeat(${GRID_COLS}, 1fr);">
-            ${Array.from({ length: GRID_ROWS }, (_, r) =>
-              Array.from({ length: GRID_COLS }, (_, c) => {
-                const cell = CROSSWORD_CELLS[`${r},${c}`];
-                if (!cell) return `<div class="cw-cell empty"></div>`;
-                const revealed = isCellRevealed(cell, state);
-                const primaryColor = cell.owners[0].color;
-                const numBadge = cell.clueNumbers.length
-                  ? `<span class="cw-num" style="color:${cell.clueNumbers[0].color}">${cell.clueNumbers[0].num}</span>`
-                  : "";
-                return `
-                  <div class="cw-cell active ${revealed ? "revealed" : ""}" style="--cell-color:${primaryColor}">
-                    ${numBadge}
-                    <span class="cw-letter">${revealed ? cell.ch : ""}</span>
-                  </div>
-                `;
-              }).join("")
-            ).join("")}
-          </div>
-        </div>
-
-        <div class="scoreboard-col">
-          <div class="sb-title">Live Detectives</div>
-          ${PLAYERS.map((p) => {
-            const u = ((state.players[p.id] && state.players[p.id].unlockedIndices) || []).length;
-            const pct = Math.round((u / p.word.length) * 100);
-            const done = u >= p.word.length;
-            return `
-              <div class="sb-row ${done ? "done" : ""}" style="--accent:${p.color}">
-                <div class="sb-row-top">
-                  <span class="sb-who">
-                    <span class="sb-num" style="background:${p.color}">${p.clueNumber}</span>
-                    ${renderAvatarHtml(p, "xs")} <strong>${p.name}</strong>
-                    <span class="sb-dir">${p.dir === "across" ? "→" : "↓"}</span>
-                  </span>
-                  <span class="sb-count">${done ? "✓ DONE" : `${u}/${p.word.length}`}</span>
+      <!-- LIVE 9-WORD PROPHECY BANNER (Full-body sitting & waving character perched on the LAST letter!) -->
+      <div class="prophecy-banner">
+        ${PROPHECY_PLAYERS.map((p, idx) => {
+          const done = ((state.players[p.id] && state.players[p.id].unlockedIndices) || []).length;
+          const revCount = revealedLetterCount(p, done);
+          const isComplete = done >= p.totalSteps;
+          const sitImg = SITTING_IMG[p.id] || p.avatarImg;
+          return `
+            <div class="prophecy-word ${isComplete ? "complete" : ""}" style="--accent:${p.color}">
+              <div class="pw-sitter-row">
+                <div class="pw-sitter ${isComplete ? "dance-celebrate" : "dance-wave"}" style="animation-delay:${idx * 160}ms">
+                  <img src="${sitImg}" alt="${p.name} sitting and waving" />
                 </div>
-                <div class="sb-bar"><div class="sb-bar-fill" style="width:${pct}%; background:${p.color}"></div></div>
               </div>
-            `;
-          }).join("")}
-        </div>
+              <div class="pw-tiles">
+                ${p.word
+                  .split("")
+                  .map((ch, i) => `<span class="pw-char ${i < revCount ? "lit" : ""}">${i < revCount ? ch : "·"}</span>`)
+                  .join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+
+      <!-- 3x3 ORNATE GOLDEN VAULT GRID -->
+      <div class="vault-grid-3x3">
+        ${PLAYERS.map((p) => {
+          const done = ((state.players[p.id] && state.players[p.id].unlockedIndices) || []).length;
+          const pct = Math.min(100, Math.round((done / p.totalSteps) * 100));
+          const unlocked = done >= p.totalSteps;
+          return `
+            <div class="vault-tile ${unlocked ? "unlocked" : ""}" style="--accent:${p.color}">
+              <div class="vt-shimmer"></div>
+              <div class="vt-top">
+                <span class="vt-avatar">
+                  ${unlocked ? renderMiniDancerHtml(p.id, { size: "xs" }) : renderAvatarHtml(p, "md")}
+                </span>
+                <span class="vt-badge">${unlocked ? "UNLOCKED ✓" : `${done}/${p.totalSteps}`}</span>
+              </div>
+              <div class="vt-name">${p.name}</div>
+              <div class="vt-word-preview">
+                ${p.word
+                  .split("")
+                  .map((ch, idx) => (idx < revealedLetterCount(p, done) ? ch : "•"))
+                  .join(" ")}
+              </div>
+              <div class="vt-bar"><div class="vt-bar-fill" style="width:${pct}%"></div></div>
+            </div>
+          `;
+        }).join("")}
       </div>
 
       <div class="host-footer-cta">
         <button class="btn ghost" id="hostBackChartBtn">← Prediction Chart</button>
-        <button class="btn gold lg ${allSolved ? "pulse-glow" : ""}" id="hostTransformBtn">
-          Transform Crossword → 14-Letter Cipher
+        <button class="btn gold lg ${allUnlocked ? "pulse-glow" : ""}" id="hostTransformBtn">
+          Decode the 9-Word Prophecy →
         </button>
       </div>
     `;
-  } else if (state.phase === "cipher") {
-    const goldenSet = new Set(cfg.goldenCells.map((g) => `${g.r},${g.c}`));
+  }
+
+  // ---- PHASE 4: 14-LETTER GOLDEN CIPHER EXTRACTION FROM THE 9-WORD PROPHECY ----
+  else if (state.phase === "cipher") {
+    const goldKeySet = new Set(cfg.goldenPositions.map((g) => `${g.w},${g.i}`));
     const scrambledTiles = cfg.scrambleOrder.map((origIdx) => ({
       origIdx,
-      ...cfg.goldenCells[origIdx]
+      ...cfg.goldenPositions[origIdx]
     }));
     const hintLevel = state.cipherHintLevel || 0;
     const hintHighlightedOrig = new Set(
@@ -404,68 +342,82 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
 
     stageHtml = `
       <div class="cipher-stage">
-        <div class="host-eyebrow gold-text">CROSSWORD DECODED · 14 GOLDEN LETTERS</div>
-        <h1 class="host-h1">Unscramble the Royal Title</h1>
+        <div class="host-eyebrow gold-text">ALL 9 SEALS BROKEN · 14 GOLDEN LETTERS EXTRACTED</div>
+        <h1 class="host-h1">Decode Our Baby's Royal Title</h1>
         <p class="cipher-multilingual">
-          <span>Hidden across all 8 words are <strong>14 golden letters</strong>. Unscramble them together before we open the Royal Pack!</span>
-          <span class="native-sub">தமிழ்: 8 வார்த்தைகளிலும் ஒளிந்திருந்த 14 தங்க எழுத்துக்களைச் சேர்த்துக் கண்டுபிடியுங்கள்!</span>
-          <span class="native-sub">ಕನ್ನಡ: 8 ಪದಗಳಲ್ಲಿ ಅಡಗಿರುವ 14 ಚಿನ್ನದ ಅಕ್ಷರಗಳನ್ನು ಜೋಡಿಸಿ ಊಹಿಸಿ!</span>
+          <span>Every player's word in our prophecy hid <strong>14 golden letters</strong>. Unscramble them together before we open the Palace Doors!</span>
+          <span class="native-sub">தமிழ்: 9 வார்த்தைகளிலும் ஒளிந்திருந்த 14 தங்க எழுத்துக்களைச் சேர்த்துக் கண்டுபிடியுங்கள்!</span>
+          <span class="native-sub">ಕನ್ನಡ: 9 ಪದಗಳಲ್ಲಿ ಅಡಗಿರುವ 14 ಚಿನ್ನದ ಅಕ್ಷರಗಳನ್ನು ಜೋಡಿಸಿ ಊಹಿಸಿ!</span>
         </p>
 
-        <div class="cipher-split">
-          <div class="mini-cw-card">
-            <div class="mini-cw-label">14 Golden Tiles Extracted From Every Player</div>
-            <div class="crossword-grid mini" style="grid-template-columns: repeat(${GRID_COLS}, 1fr);">
-              ${Array.from({ length: GRID_ROWS }, (_, r) =>
-                Array.from({ length: GRID_COLS }, (_, c) => {
-                  const cell = CROSSWORD_CELLS[`${r},${c}`];
-                  if (!cell) return `<div class="cw-cell empty"></div>`;
-                  const isGold = goldenSet.has(`${r},${c}`);
-                  return `<div class="cw-cell active ${isGold ? "golden-extracted" : "faded-cell"}">
-                    <span class="cw-letter">${cell.ch}</span>
-                  </div>`;
-                }).join("")
-              ).join("")}
+        <!-- Highlighted 9-Word Prophecy showing exact golden letters + sitting characters on last letter -->
+        <div class="prophecy-banner cipher-extract-banner">
+          ${PROPHECY_PLAYERS.map((p, idx) => {
+            const sitImg = SITTING_IMG[p.id] || p.avatarImg;
+            return `
+            <div class="prophecy-word complete">
+              <div class="pw-sitter-row">
+                <div class="pw-sitter dance-wave" style="animation-delay:${idx * 140}ms">
+                  <img src="${sitImg}" alt="${p.name} sitting and waving" />
+                </div>
+              </div>
+              <div class="pw-tiles">
+                ${p.word
+                  .split("")
+                  .map((ch, i) => {
+                    const isGold = goldKeySet.has(`${p.wordIdx},${i}`);
+                    return `<span class="pw-char ${isGold ? "gold-pick" : "faded"}">${ch}</span>`;
+                  })
+                  .join("")}
+              </div>
             </div>
-          </div>
+          `;
+          }).join("")}
+        </div>
 
-          <div class="cipher-ring-card">
-            <div class="cipher-ring-label">14 Jumbled Golden Letters — Call Out Your Guesses</div>
-            <div class="cipher-tiles">
-              ${scrambledTiles
-                .map((item, idx) => {
-                  const isHinted = hintHighlightedOrig.has(item.origIdx);
-                  return `
-                    <div class="cipher-tile ${isHinted ? "hint-glow" : ""}" style="animation-delay:${idx * 55}ms">
-                      <span class="ct-letter">${item.ch}</span>
-                      ${isHinted ? `<span class="ct-order">#${item.origIdx + 1}</span>` : ""}
-                    </div>
-                  `;
-                })
-                .join("")}
-            </div>
-            <div class="cipher-question-box">
-              <strong>Final Question:</strong> Who is taking the Royal Throne in Sid &amp; Ani's home?
-              ${
-                hintLevel >= 1
-                  ? `<div class="cipher-hint-note">Hint Active: Numbered golden tiles show their exact starting positions.</div>`
-                  : ""
-              }
-            </div>
+        <div class="cipher-ring-card wide">
+          <div class="cipher-ring-label">14 Jumbled Golden Letters — Call Out Your Guesses!</div>
+          <div class="cipher-tiles">
+            ${scrambledTiles
+              .map((item, idx) => {
+                const isHinted = hintHighlightedOrig.has(item.origIdx);
+                return `
+                  <div class="cipher-tile ${isHinted ? "hint-glow" : ""}" style="animation-delay:${idx * 55}ms">
+                    <span class="ct-letter">${item.ch}</span>
+                    ${isHinted ? `<span class="ct-order">#${item.origIdx + 1}</span>` : ""}
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+          <div class="cipher-question-box">
+            <strong>Final Question:</strong> Who is taking the Royal Throne in Sid &amp; Ani's home?
+            ${
+              hintLevel >= 1
+                ? `<div class="cipher-hint-note">Hint Active: Numbered golden tiles show their exact starting positions.</div>`
+                : ""
+            }
           </div>
         </div>
 
-        <div class="host-footer-cta">
-          <button class="btn ghost" id="hostCipherHintBtn" ${hintLevel >= 2 ? "disabled" : ""}>
-            ${hintLevel === 0 ? "Highlight 4 Hint Positions" : hintLevel === 1 ? "Highlight 4 More Hints" : "All Hints Shown"}
-          </button>
-          <button class="btn reveal-btn lg pulse-glow" id="hostFinalRevealBtn">
-            OPEN ROYAL PACK &amp; REVEAL
-          </button>
+        <div class="host-footer-cta host-cheer-strip">
+          ${renderMiniDancerHtml("thatha", { size: "sm", bubble: "Guess it!" })}
+          <div class="cta-mid">
+            <button class="btn ghost" id="hostCipherHintBtn" ${hintLevel >= 2 ? "disabled" : ""}>
+              ${hintLevel === 0 ? "Highlight 4 Hint Positions" : hintLevel === 1 ? "Highlight 4 More Hints" : "All Hints Shown"}
+            </button>
+            <button class="btn reveal-btn lg pulse-glow" id="hostFinalRevealBtn">
+              OPEN PALACE DOORS &amp; REVEAL
+            </button>
+          </div>
+          ${renderMiniDancerHtml("paati", { size: "sm", delayMs: 220, bubble: "Almost there!" })}
         </div>
       </div>
     `;
-  } else if (state.phase === "reveal") {
+  }
+
+  // ---- PHASE 5: GRAND REVEAL + 9-CARD ANONYMOUS BABY NAME GAME ----
+  else if (state.phase === "reveal") {
     const winGender = cfg.gender;
     const winners = PLAYERS.filter((p) => state.players[p.id]?.prediction === winGender);
     const otherGender = winGender === "boy" ? "girl" : "boy";
@@ -493,31 +445,28 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
         <div class="fifa-stage-glow"></div>
         <div class="reveal-stage-grid">
           <div class="reveal-card-col">
-            ${renderFifaCardHtml(cfg, { extraClass: "interactive-hover" })}
+            ${renderRoyalArchCardHtml(cfg)}
           </div>
           <div class="reveal-copy-col">
-            <div class="reveal-eyebrow-gold">HOUSE SID &amp; ANI · ROYAL REVEAL</div>
-            <div class="reveal-solved-tiles">
+            <div class="reveal-eyebrow-gold">HOUSE ANI &amp; SID · 14 WEEKS · ROYAL REVEAL</div>
+            <div class="reveal-solved-tiles shuffle-in">
               ${cfg.cipherWords
                 .map(
-                  (word) => `<div class="reveal-word-group">
+                  (word, wIdx) => `<div class="reveal-word-group">
                   ${word
                     .split("")
-                    .map((ch) => `<span class="reveal-gold-tile">${ch}</span>`)
+                    .map(
+                      (ch, cIdx) => `<span class="reveal-gold-tile" style="animation-delay:${(wIdx * 5 + cIdx) * 90}ms">${ch}</span>`
+                    )
                     .join("")}
                 </div>`
                 )
                 .join("")}
             </div>
             <div class="reveal-banner-fifa">${cfg.banner.en}</div>
-            <div class="reveal-sub-multi">
-              <span>${cfg.banner.ta}</span>
-              <span class="sep">·</span>
-              <span>${cfg.banner.kn}</span>
-            </div>
             <div class="reveal-welcome">${cfg.subtitle.en}</div>
             <div class="reveal-hero-actions">
-              <button class="btn glass-btn" id="replayWalkoutBtn">Replay 10s Walkout</button>
+              <button class="btn glass-btn" id="replayWalkoutBtn">Replay Magic Shuffle &amp; Reveal</button>
               <button class="btn glass-btn" id="replayConfettiBtn">Gold Confetti</button>
             </div>
           </div>
@@ -525,6 +474,13 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
       </div>
 
       <div class="reveal-lower-grid">
+        <div class="card reveal-card dancefloor-card">
+          <div class="parade-title">The Whole Family Hits the Dance Floor!</div>
+          <div class="dancefloor-stage">
+            ${PLAYERS.map((p, idx) => renderFullBodyDancerHtml(p, idx)).join("")}
+          </div>
+        </div>
+
         <div class="card reveal-card">
           <div class="section-head">
             <h3>Prediction Champions (${winners.length}/${PLAYERS.length})</h3>
@@ -558,7 +514,7 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
                   ? "Little Prince"
                   : "Little Princess"
               } Name</h3>
-              <p class="muted small">Read each anonymous name aloud, guess who suggested it, then tap the card to flip it open.</p>
+              <p class="muted small">Read each anonymous name aloud, guess who wrote it, then tap the card to flip it open.</p>
             </div>
             <div class="name-game-btns">
               <button class="btn ghost sm" id="revealAllAuthorsBtn">Flip All Cards</button>
@@ -568,7 +524,7 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
             </div>
           </div>
 
-          <div class="anon-names-grid">
+          <div class="anon-names-grid grid-3">
             ${
               nameEntries.length
                 ? nameEntries
@@ -608,7 +564,7 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
     `;
   }
 
-  // ---- COLLAPSIBLE ADMIN DRAWER ----
+  // ---- COLLAPSIBLE ADMIN DRAWER (9 PLAYERS!) ----
   const adminDrawerHtml = `
     <aside class="admin-drawer ${hostUi.adminOpen ? "open" : "closed"}">
       <div class="admin-head">
@@ -633,42 +589,38 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
           ${[
             ["lobby", "1. Lobby"],
             ["chart", "2. Chart"],
-            ["playing", "3. Crossword"],
+            ["playing", "3. Royal Vault"],
             ["cipher", "4. Cipher"],
             ["reveal", "5. Reveal"]
           ]
-            .map(
-              ([ph, lbl]) => `
-            <button class="phase-pill ${state.phase === ph ? "active" : ""}" data-phase="${ph}">${lbl}</button>
-          `
-            )
+            .map(([ph, lbl]) => `<button class="phase-pill ${state.phase === ph ? "active" : ""}" data-phase="${ph}">${lbl}</button>`)
             .join("")}
         </div>
       </div>
 
       <div class="admin-section">
-        <div class="admin-sec-label">Live Avatar Roster (Wrong Pick Rescue)</div>
+        <div class="admin-sec-label">Live Avatar Roster (9 Players)</div>
         <div class="admin-roster">
           ${PLAYERS.map((p) => {
             const ps = state.players[p.id] || {};
             const claimed = Boolean(ps.claimedBy);
-            const u = (ps.unlockedIndices || []).length;
+            const done = (ps.unlockedIndices || []).length;
             return `
               <div class="ar-row">
                 <div class="ar-info">
                   <span class="ar-dot ${ps.submitted ? "ready" : claimed ? "claimed" : "empty"}"></span>
                   <span class="ar-name">${renderAvatarHtml(p, "xs")} ${p.name}</span>
-                  <span class="ar-prog">${u}/${p.word.length}</span>
+                  <span class="ar-prog">${done}/${p.totalSteps}</span>
                 </div>
                 <div class="ar-actions">
                   ${
                     claimed
-                      ? `<button class="mini-btn danger" data-release="${p.id}" title="Release avatar if someone picked wrong">Release</button>`
+                      ? `<button class="mini-btn danger" data-release="${p.id}">Release</button>`
                       : `<span class="ar-unclaimed">Open</span>`
                   }
                   ${
-                    state.phase === "playing" && u < p.word.length
-                      ? `<button class="mini-btn" data-nudge="${p.id}" title="Unlock next letter (Wi-Fi fallback)">+1</button>`
+                    state.phase === "playing" && done < p.totalSteps
+                      ? `<button class="mini-btn" data-nudge="${p.id}" title="Advance 1 step (Wi-Fi fallback)">+1</button>`
                       : ""
                   }
                 </div>
@@ -683,7 +635,7 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
         <div class="admin-tool-grid">
           ${
             state.phase === "playing"
-              ? `<button class="btn ghost sm" id="adminFillAllBtn">Complete Crossword</button>`
+              ? `<button class="btn ghost sm" id="adminFillAllBtn">Unlock All 9 Vault Tiles</button>`
               : ""
           }
           <button class="btn ghost sm" id="copyPlayerLinkBtn">Copy Family Link</button>
@@ -698,13 +650,9 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
     <div class="host-shell ${hostUi.adminOpen ? "with-admin" : ""}">
       <div class="host-main">
         <div class="host-topbar">
-          <div class="host-brand">HOUSE SID &amp; ANI · ROYAL MYSTERY</div>
+          <div class="host-brand">ANI &amp; SID · THE ROYAL MYSTERY</div>
           <div class="host-topbar-actions">
-            ${
-              !hostUi.adminOpen
-                ? `<button class="btn ghost sm" id="openAdminBtn">Admin Controls</button>`
-                : ""
-            }
+            ${!hostUi.adminOpen ? `<button class="btn ghost sm" id="openAdminBtn">Admin Controls</button>` : ""}
           </div>
         </div>
         <div class="host-stage-inner">
@@ -714,7 +662,7 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
       </div>
       ${adminDrawerHtml}
     </div>
-    ${hostUi.walkoutActive ? renderWalkoutOverlayHtml(hostUi.walkoutStage, cfg) : ""}
+    <div id="cinematicMount"></div>
   `;
 
   if (state.lastCheer && state.lastCheer.id !== hostUi.lastCheerId) {
@@ -722,90 +670,28 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
     spawnFloatingCheer(container, state.lastCheer);
   }
 
-  // ---- WIRE EVENTS ----
   const rerender = () => renderHostScreen(container, { store, state, simPathOverride, isSimulator, syncMode });
 
-  const startTenSecondWalkout = (transitionToRevealPhase = true) => {
-    clearWalkoutTimers();
-    hostUi.walkoutActive = true;
-    hostUi.walkoutStage = 1;
+  const triggerCinematic = (transitionToRevealPhase = true) => {
+    const mount = container.querySelector("#cinematicMount");
+    if (!mount) return;
+    hostUi.cinematicActive = true;
     hostUi.lastRevealFired = true;
-    playChime("walkout_build");
-    rerender();
-
-    // Stage 2 (2.4s): FIFA Walkout Flare #1 — 99 OVR · HOUSE SID & ANI
-    hostUi.walkoutTimers.push(
-      setTimeout(() => {
-        hostUi.walkoutStage = 2;
-        playChime("walkout_flare");
-        rerender();
-      }, 2400)
-    );
-
-    // Stage 3 (4.4s): FIFA Walkout Flare #2 — 13W 4D · THE ROYAL THRONE AWAITS
-    hostUi.walkoutTimers.push(
-      setTimeout(() => {
-        hostUi.walkoutStage = 3;
-        playChime("walkout_flare");
-        rerender();
-      }, 4400)
-    );
-
-    // Stage 4 (6.3s): Shimmering Holographic Shield Spin
-    hostUi.walkoutTimers.push(
-      setTimeout(() => {
-        hostUi.walkoutStage = 4;
-        playChime("walkout_build");
-        rerender();
-      }, 6300)
-    );
-
-    // Stage 5 (8.1s): BOOM! FIFA Card Slam + Throne Artwork + Gold Confetti!
-    hostUi.walkoutTimers.push(
-      setTimeout(() => {
-        hostUi.walkoutStage = 5;
-        playChime("walkout_drop");
-        fireConfetti(cfg.theme.confettiColors);
-        rerender();
-      }, 8100)
-    );
-
-    // Finish (~11.0s): Transition cleanly into the permanent Reveal + Anonymous Name Game stage
-    hostUi.walkoutTimers.push(
-      setTimeout(() => {
-        hostUi.walkoutActive = false;
-        hostUi.walkoutStage = 0;
+    launchCinematicReveal(mount, cfg, {
+      onFireConfetti: () => fireConfetti(cfg.theme.confettiColors),
+      onComplete: () => {
+        hostUi.cinematicActive = false;
         if (transitionToRevealPhase && state.phase !== "reveal") {
           store.setPhase("reveal");
         } else {
           rerender();
         }
-      }, 11000)
-    );
+      }
+    });
   };
 
-  container.querySelector("#skipWalkoutBtn")?.addEventListener("click", () => {
-    clearWalkoutTimers();
-    hostUi.walkoutActive = false;
-    hostUi.walkoutStage = 0;
-    playChime("walkout_drop");
-    fireConfetti(cfg.theme.confettiColors);
-    if (state.phase !== "reveal") {
-      store.setPhase("reveal");
-    } else {
-      rerender();
-    }
-  });
-
-  container.querySelector("#toggleAdminBtn")?.addEventListener("click", () => {
-    hostUi.adminOpen = false;
-    rerender();
-  });
-  container.querySelector("#openAdminBtn")?.addEventListener("click", () => {
-    hostUi.adminOpen = true;
-    rerender();
-  });
-
+  container.querySelector("#toggleAdminBtn")?.addEventListener("click", () => { hostUi.adminOpen = false; rerender(); });
+  container.querySelector("#openAdminBtn")?.addEventListener("click", () => { hostUi.adminOpen = true; rerender(); });
   container.querySelector("#hostToChartBtn")?.addEventListener("click", () => store.setPhase("chart"));
   container.querySelector("#hostBackLobbyBtn")?.addEventListener("click", () => store.setPhase("lobby"));
   container.querySelector("#hostStartGameBtn")?.addEventListener("click", () => store.setPhase("playing"));
@@ -815,17 +701,10 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
     store.setPhase("cipher");
   });
   container.querySelector("#hostCipherHintBtn")?.addEventListener("click", () => store.advanceCipherHint());
-
-  container.querySelector("#hostFinalRevealBtn")?.addEventListener("click", () => {
-    startTenSecondWalkout(true);
-  });
-
-  container.querySelector("#replayWalkoutBtn")?.addEventListener("click", () => {
-    startTenSecondWalkout(false);
-  });
-
+  container.querySelector("#hostFinalRevealBtn")?.addEventListener("click", () => triggerCinematic(true));
+  container.querySelector("#replayWalkoutBtn")?.addEventListener("click", () => triggerCinematic(false));
   container.querySelector("#replayConfettiBtn")?.addEventListener("click", () => {
-    playChime("walkout_drop");
+    playChime("vault_reveal");
     fireConfetti(cfg.theme.confettiColors);
   });
 
@@ -835,34 +714,28 @@ export function renderHostScreen(container, { store, state, simPathOverride, isS
       store.toggleRevealNameAuthor(card.dataset.pid);
     });
   });
-
   container.querySelector("#revealAllAuthorsBtn")?.addEventListener("click", () => {
     playChime("win");
     store.revealAllNameAuthors();
   });
-
   container.querySelector("#peekOtherBtn")?.addEventListener("click", () => {
     hostUi.peekOtherNames = !hostUi.peekOtherNames;
     rerender();
   });
+  container.querySelector("#downloadPosterBtn")?.addEventListener("click", () => downloadKeepsakePoster(state, cfg));
 
-  container.querySelector("#downloadPosterBtn")?.addEventListener("click", () => {
-    downloadKeepsakePoster(state, cfg);
-  });
-
-  // Admin Drawer Events
-  container.querySelectorAll(".phase-pill").forEach((btn) => {
-    btn.addEventListener("click", () => store.setPhase(btn.dataset.phase));
-  });
-  container.querySelectorAll("[data-release]").forEach((btn) => {
-    btn.addEventListener("click", () => store.releaseAvatar(btn.dataset.release));
-  });
-  container.querySelectorAll("[data-nudge]").forEach((btn) => {
+  container.querySelectorAll(".phase-pill").forEach((btn) =>
+    btn.addEventListener("click", () => store.setPhase(btn.dataset.phase))
+  );
+  container.querySelectorAll("[data-release]").forEach((btn) =>
+    btn.addEventListener("click", () => store.releaseAvatar(btn.dataset.release))
+  );
+  container.querySelectorAll("[data-nudge]").forEach((btn) =>
     btn.addEventListener("click", () => {
       playChime("letter");
       store.adminNudgeLetter(btn.dataset.nudge);
-    });
-  });
+    })
+  );
   container.querySelector("#adminFillAllBtn")?.addEventListener("click", () => {
     playChime("win");
     store.adminSolveAllWords();
@@ -895,74 +768,74 @@ function escapeHtml(s) {
 }
 
 // ============================================================================
-// KEEPSAKE POSTER PNG GENERATOR (Royal Obsidian & Gold — Zero Blue/Pink!)
+// KEEPSAKE POSTER PNG GENERATOR (9 PLAYERS)
 // ============================================================================
 
 function downloadKeepsakePoster(state, cfg) {
   const canvas = document.createElement("canvas");
   canvas.width = 1200;
-  canvas.height = 1500;
+  canvas.height = 1620;
   const ctx = canvas.getContext("2d");
 
-  const grad = ctx.createLinearGradient(0, 0, 1200, 1500);
+  const grad = ctx.createLinearGradient(0, 0, 1200, 1620);
   grad.addColorStop(0, "#090B10");
   grad.addColorStop(0.5, "#1E1B14");
   grad.addColorStop(1, "#090B10");
   ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 1200, 1500);
+  ctx.fillRect(0, 0, 1200, 1620);
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#D4AF37";
   ctx.font = "700 28px sans-serif";
-  ctx.fillText("HOUSE SID & ANI · ROYAL GENDER REVEAL", 600, 95);
+  ctx.fillText("HOUSE ANI & SID · ROYAL REVEAL", 600, 95);
 
   ctx.fillStyle = "#FEF08A";
   ctx.font = "800 84px Georgia, serif";
-  ctx.fillText(cfg.displayTitle, 600, 210);
+  ctx.fillText(cfg.displayTitle, 600, 205);
 
   ctx.fillStyle = "#F8FAFC";
-  ctx.font = "700 34px sans-serif";
-  ctx.fillText(cfg.banner.en, 600, 275);
+  ctx.font = "700 32px sans-serif";
+  ctx.fillText(cfg.banner.en, 600, 265);
 
   ctx.fillStyle = "rgba(255,255,255,0.96)";
-  roundRect(ctx, 80, 340, 1040, 1060, 32);
+  roundRect(ctx, 80, 325, 1040, 1185, 32);
   ctx.fill();
 
   ctx.fillStyle = "#0F172A";
-  ctx.font = "700 34px sans-serif";
-  ctx.fillText("Family Predictions & Baby Name Vault", 600, 415);
+  ctx.font = "700 32px sans-serif";
+  ctx.fillText("Family Predictions & Baby Name Vault", 600, 395);
 
   const winField = cfg.gender === "boy" ? "boyName" : "girlName";
-  let y = 490;
+  let y = 468;
   for (const p of PLAYERS) {
     const ps = state.players[p.id] || {};
     const won = ps.prediction === cfg.gender;
     ctx.fillStyle = won ? "#FEF9C3" : "#F8FAFC";
-    roundRect(ctx, 130, y - 42, 940, 96, 18);
+    roundRect(ctx, 130, y - 40, 940, 94, 18);
     ctx.fill();
 
     ctx.textAlign = "left";
     ctx.fillStyle = "#0F172A";
-    ctx.font = "700 30px sans-serif";
-    ctx.fillText(`${p.name} (${p.city})`, 165, y + 6);
+    ctx.font = "700 29px sans-serif";
+    ctx.fillText(`${p.name} (${p.city})`, 165, y + 4);
 
     ctx.fillStyle = "#475569";
-    ctx.font = "500 24px sans-serif";
+    ctx.font = "500 23px sans-serif";
     const predTxt = ps.prediction ? (ps.prediction === "boy" ? "Voted Boy" : "Voted Girl") : "—";
-    ctx.fillText(`${predTxt} ${won ? "★" : ""}`, 165, y + 40);
+    ctx.fillText(`${predTxt} ${won ? "★" : ""}`, 165, y + 36);
 
     ctx.textAlign = "right";
     ctx.fillStyle = "#B45309";
-    ctx.font = "700 32px Georgia, serif";
-    ctx.fillText(ps[winField] || "—", 1035, y + 18);
+    ctx.font = "700 31px Georgia, serif";
+    ctx.fillText(ps[winField] || "—", 1035, y + 16);
 
-    y += 112;
+    y += 110;
   }
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#D4AF37";
   ctx.font = "600 24px sans-serif";
-  ctx.fillText("13 Weeks & 4 Days · Forever Keepsake", 600, 1455);
+  ctx.fillText("14 Weeks · Forever Keepsake", 600, 1568);
 
   const link = document.createElement("a");
   link.download = `sid-ani-${cfg.gender}-keepsake.png`;

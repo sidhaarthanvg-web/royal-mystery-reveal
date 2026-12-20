@@ -21,8 +21,8 @@ export const APP_CONFIG = {
   // Default placeholder is set to path A for initial local testing.
   SEALED_TOKEN: "ROYAL_SEAL_7F9A_ALPHA",
 
-  // Room ID in Firebase (change this string if you want a brand-new clean room)
-  ROOM_ID: "sid-ani-royal-reveal-2026",
+  // Room ID in Firebase (v2 — 9 players + 3x3 Royal Vault)
+  ROOM_ID: "sid-ani-royal-vault-v2",
 
   // Optional 4-digit Admin PIN for Host Controls drawer (default "1304" for 13w4d!)
   // You can leave empty "" for instant 1-click Admin access on your laptop.

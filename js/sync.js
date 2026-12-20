@@ -264,7 +264,7 @@ export class RoomStore {
     await this._commit((s) => {
       const p = s.players[playerId];
       const set = new Set(p.unlockedIndices || []);
-      for (let i = 0; i < meta.word.length; i++) {
+      for (let i = 0; i < meta.totalSteps; i++) {
         if (!set.has(i)) {
           set.add(i);
           break;
@@ -277,7 +277,7 @@ export class RoomStore {
   async adminSolveAllWords() {
     await this._commit((s) => {
       for (const meta of PLAYERS) {
-        s.players[meta.id].unlockedIndices = Array.from({ length: meta.word.length }, (_, i) => i);
+        s.players[meta.id].unlockedIndices = Array.from({ length: meta.totalSteps }, (_, i) => i);
       }
     });
   }

@@ -142,8 +142,9 @@ function renderSimulatorShell(root) {
       </div>
 
       <div class="sim-group">
+        <button class="sim-btn ghost" id="simJumpPlayBtn">▶ Jump to Questions</button>
         <button class="sim-btn ghost" id="simTestOnboardBtn">Test Intro Flow</button>
-        <button class="sim-btn ghost" id="simSeedBtn">Fill All 8 Predictions</button>
+        <button class="sim-btn ghost" id="simSeedBtn">Fill All 9 Predictions</button>
         <button class="sim-btn ghost" id="simResetBtn">Reset</button>
       </div>
     </div>
@@ -219,6 +220,12 @@ function renderSimulatorShell(root) {
     store.setPlayerLang(simState.activePlayerId, e.target.value);
     renderApp();
   });
+  root.querySelector("#simJumpPlayBtn").addEventListener("click", async () => {
+    simState.phoneStepMode = "auto";
+    phoneSession.playerId = simState.activePlayerId;
+    phoneSession.lang = PLAYER_BY_ID[simState.activePlayerId].defaultLang;
+    await store.setPhase("playing");
+  });
   root.querySelector("#simTestOnboardBtn").addEventListener("click", () => {
     simState.phoneStepMode = "onboarding";
     phoneSession.lang = null;
@@ -252,11 +259,25 @@ function renderSimulatorShell(root) {
 // ============================================================================
 
 function renderPhoneExperience(container, { state, simMode }) {
-  // 1. LANGUAGE PICKER — Clean, minimal, just the language names!
+  // 1. LANGUAGE PICKER — Clean, with Mommy & Appa waving "Hi!"
   if (!phoneSession.lang) {
+    const mommy = PLAYER_BY_ID.ani;
+    const appa = PLAYER_BY_ID.sid;
     container.innerHTML = `
       <div class="phone-screen center-screen">
-        <div class="crest-line">HOUSE SID &amp; ANI</div>
+        <div class="welcome-duo">
+          <div class="duo-char dance-wave">
+            <span class="speech-bubble">Hi!</span>
+            ${renderAvatarHtml(mommy, "lg")}
+            <span class="duo-name">Ani</span>
+          </div>
+          <div class="duo-char dance-wave delay-1">
+            <span class="speech-bubble">Let's play!</span>
+            ${renderAvatarHtml(appa, "lg")}
+            <span class="duo-name">Sid</span>
+          </div>
+        </div>
+        <div class="crest-line">ANI &amp; SID WELCOME YOU TO</div>
         <h1 class="phone-h1">The Royal Mystery</h1>
 
         <div class="card lang-card">
@@ -318,7 +339,7 @@ function renderPhoneExperience(container, { state, simMode }) {
               <button class="avatar-card ${isClaimedByOther ? "taken" : ""}" data-pid="${p.id}" style="--accent:${p.color}; --soft:${p.softBg}" ${
               isClaimedByOther ? "disabled" : ""
             }>
-                <div class="av-emoji">${renderAvatarHtml(p, "md")}</div>
+                <div class="av-emoji">${renderAvatarHtml(p, "lg")}</div>
                 <div class="av-name">${p.name}</div>
                 <div class="av-city">${p.city}</div>
                 <div class="av-status ${isClaimedByOther ? "taken" : ""}">
@@ -466,7 +487,7 @@ function renderPhoneExperience(container, { state, simMode }) {
           <h2>${t(lang, "waitingLobbyTitle")}</h2>
           <p class="muted">${t(lang, "waitingLobbySub")}</p>
           <div class="ready-pill">
-            ${t(lang, "readyCount")}: <strong>${readyCount} ${t(lang, "of")} 8</strong>
+            ${t(lang, "readyCount")}: <strong>${readyCount} ${t(lang, "of")} ${PLAYERS.length}</strong>
           </div>
         </div>
       </div>

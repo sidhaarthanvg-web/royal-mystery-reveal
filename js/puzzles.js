@@ -1,52 +1,86 @@
 // ============================================================================
-// VERIFIED 8-WORD INTERSECTING CROSSWORD + 14-LETTER DUAL CIPHER + ALL 8 GAMES
+// 9-PLAYER 3x3 ROYAL VAULT + 9-WORD SECRET PROPHECY + DUAL 14-LETTER CIPHER
 // ============================================================================
 //
-// Grid Dimensions: 9 rows x 11 cols (0-indexed)
+// 9-Word Royal Prophecy (100% IDENTICAL for both Boy & Girl — ZERO spoilers!):
+//   [0] NINE    (Rev Aunty)
+//   [1] LOVING  (Doddappa)
+//   [2] HEARTS  (Doddamma)
+//   [3] ACROSS  (Paati)
+//   [4] THE     (Thatha)
+//   [5] PLANET  (Sid)
+//   [6] SMILE   (Ani)
+//   [7] FOR     (Ajja)
+//   [8] ROYALTY (Ajji)
 //
-//   Col: 0 1 2 3 4 5 6 7 8 9 10
-//   R0:  . . . . . . . . S . .
-//   R1:  . . . T . W . . H . .
-//   R2:  S T A R . A . C I T Y
-//   R3:  . . . U . R . . N . .
-//   R4:  . . . S I M P L E . .
-//   R5:  . . . T . . E . . . .
-//   R6:  . . . . . M A G I C .
-//   R7:  . . . . . . R . . . .
-//   R8:  . . . . . . L . . . .
-//
-// CRITICAL ZERO-SPOILER DESIGN:
-// All 8 words are 100% IDENTICAL for both paths ("alpha" = Little Prince,
-// "omega" = Little Princess). Only the 14 golden cells extracted at the end
-// differ — and BOTH paths extract EXACTLY 14 golden letters (no length clue!)
-// with EVERY ONE of the 8 players contributing at least 1 golden letter!
+// Both MY LITTLE PRINCE (14 letters) and LITTLE PRINCESS (14 letters) extract
+// 14 distinct golden letters covering EVERY ONE of the 9 players' words!
 // ============================================================================
-
-export const GRID_ROWS = 9;
-export const GRID_COLS = 11;
 
 export const PLAYERS = [
   {
-    id: "doddappa",
-    name: "Doddappa",
-    realName: "Harish",
-    city: "Dubai",
-    defaultLang: "en",
+    id: "ajja",
+    name: "Ajja",
+    realName: "Ajja",
+    city: "Sirsi",
+    defaultLang: "kn",
+    tier: "fun",
+    avatar: "🎩",
+    avatarImg: "./assets/avatars/ajja.jpg",
+    color: "#EA580C",
+    softBg: "#FFF7ED",
+    word: "FOR",
+    wordIdx: 7,
+    totalSteps: 7,
+    gameType: "kannada_mix"
+  },
+  {
+    id: "ajji",
+    name: "Ajji",
+    realName: "Ajji",
+    city: "Sirsi",
+    defaultLang: "kn",
+    tier: "fun",
+    avatar: "🌺",
+    avatarImg: "./assets/avatars/ajji.jpg",
+    color: "#0D9488",
+    softBg: "#F0FDFA",
+    word: "ROYALTY",
+    wordIdx: 8,
+    totalSteps: 7,
+    gameType: "kannada_mix"
+  },
+  {
+    id: "thatha",
+    name: "Thatha",
+    realName: "Thatha",
+    city: "Coimbatore",
+    defaultLang: "ta",
+    tier: "fun",
+    avatar: "🌟",
+    avatarImg: "./assets/avatars/thatha.jpg?v=2",
+    color: "#059669",
+    softBg: "#ECFDF5",
+    word: "THE",
+    wordIdx: 4,
+    totalSteps: 10,
+    gameType: "tamil_songs"
+  },
+  {
+    id: "paati",
+    name: "Paati",
+    realName: "Paati",
+    city: "Coimbatore",
+    defaultLang: "ta",
     tier: "tough",
-    avatar: "🕶️",
-    color: "#6366F1", // indigo
-    softBg: "#EEF2FF",
-    word: "SIMPLE",
-    row: 4,
-    col: 3,
-    dir: "across",
-    clueNumber: 6,
-    gameType: "wordle_connections",
-    gameTitle: {
-      en: "2-Stage Gauntlet: Hard Wordle + Mini-Connections",
-      ta: "இரட்டை சவால்: வேர்டில் + இணைப்புகள்",
-      kn: "ಎರಡು ಹಂತದ ಸವಾಲು: ವರ್ಡಲ್ + ಕನೆಕ್ಷನ್ಸ್"
-    }
+    avatar: "🪷",
+    avatarImg: "./assets/avatars/paati.jpg",
+    color: "#D97706",
+    softBg: "#FFFBEB",
+    word: "ACROSS",
+    wordIdx: 3,
+    totalSteps: 10,
+    gameType: "tamil_proverbs"
   },
   {
     id: "doddamma",
@@ -56,155 +90,89 @@ export const PLAYERS = [
     defaultLang: "en",
     tier: "tough",
     avatar: "💎",
-    color: "#EC4899", // rose-pink
+    avatarImg: "./assets/avatars/doddamma.jpg",
+    color: "#BE185D",
     softBg: "#FDF2F8",
-    word: "PEARL",
-    row: 4,
-    col: 6,
-    dir: "down",
-    clueNumber: 7,
-    gameType: "ladder_anagram",
-    gameTitle: {
-      en: "Word Ladder + Cryptic Wordplay",
-      ta: "வார்த்தை ஏணி + புதிர்கள்",
-      kn: "ಪದಗಳ ಏಣಿ + ಒಗಟುಗಳು"
-    }
+    word: "HEARTS",
+    wordIdx: 2,
+    totalSteps: 3,
+    gameType: "baby_gauntlet"
   },
   {
-    id: "paati",
-    name: "Paati",
-    realName: "Paati",
-    city: "San Ramon",
-    defaultLang: "ta",
+    id: "doddappa",
+    name: "Doddappa",
+    realName: "Harish",
+    city: "Dubai",
+    defaultLang: "en",
     tier: "tough",
-    avatar: "🪷",
-    color: "#D97706", // amber
-    softBg: "#FFFBEB",
-    word: "TRUST",
-    row: 1,
-    col: 3,
-    dir: "down",
-    clueNumber: 2,
-    gameType: "tamil_scramble",
-    gameTitle: {
-      en: "Riddle Scramble & Missing-Link Hunt",
-      ta: "புதிர் வார்த்தை தேடல் & இணைப்பு விளையாட்டு",
-      kn: "ಒಗಟು ಪದ ಜೋಡಣೆ ಆಟ"
-    }
+    avatar: "🕶️",
+    avatarImg: "./assets/avatars/doddappa.jpg",
+    color: "#4F46E5",
+    softBg: "#EEF2FF",
+    word: "LOVING",
+    wordIdx: 1,
+    totalSteps: 3,
+    gameType: "baby_gauntlet"
   },
   {
     id: "sid",
-    name: "Sid",
-    realName: "Sid",
+    name: "Appa",
+    realName: "Appa",
     city: "San Ramon",
     defaultLang: "en",
     tier: "tough",
     avatar: "SID_SUIT_SVG",
-    color: "#0F766E", // deep teal
+    avatarImg: "./assets/avatars/appa.jpg?v=2",
+    color: "#0F766E",
     softBg: "#F0FDFA",
-    word: "SHINE",
-    row: 0,
-    col: 8,
-    dir: "down",
-    clueNumber: 1,
-    gameType: "logic_cipher",
-    gameTitle: {
-      en: "Logic & Mini-Cipher Vault",
-      ta: "தர்க்கம் & ரகசிய குறியீடு",
-      kn: "ತರ್ಕ ಮತ್ತು ರಹಸ್ಯ ಕೋಡ್"
-    }
+    word: "PLANET",
+    wordIdx: 5,
+    totalSteps: 5,
+    gameType: "logic_cipher"
   },
   {
     id: "ani",
-    name: "Ani",
-    realName: "Ani",
+    name: "Mommy",
+    realName: "Mommy",
     city: "San Ramon",
     defaultLang: "en",
     tier: "tough",
     avatar: "💃",
-    color: "#9F1239", // crimson rose
+    avatarImg: "./assets/avatars/mommy.jpg",
+    color: "#9F1239",
     softBg: "#FFF1F2",
-    word: "MAGIC",
-    row: 6,
-    col: 5,
-    dir: "across",
-    clueNumber: 8,
-    gameType: "rebus",
-    gameTitle: {
-      en: "Visual Rebus Puzzles",
-      ta: "பட வார்த்தை புதிர்கள்",
-      kn: "ಚಿತ್ರ ಪದ ಒಗಟುಗಳು"
-    }
+    word: "SMILE",
+    wordIdx: 6,
+    totalSteps: 5,
+    gameType: "rebus"
   },
   {
-    id: "thatha",
-    name: "Thatha",
-    realName: "Thatha",
-    city: "San Ramon",
-    defaultLang: "ta",
-    tier: "easy",
-    avatar: "🌟",
-    color: "#10B981", // emerald
-    softBg: "#ECFDF5",
-    word: "CITY",
-    row: 2,
-    col: 7,
-    dir: "across",
-    clueNumber: 5,
-    gameType: "easy_quiz_ta",
-    gameTitle: {
-      en: "Picture & Fun-Fact Quiz",
-      ta: "வேடிக்கை பட வினாடி வினா",
-      kn: "ತಮಾಷೆಯ ಚಿತ್ರ ರಸಪ್ರಶ್ನೆ"
-    }
-  },
-  {
-    id: "ajja",
-    name: "Ajja",
-    realName: "Ajja",
-    city: "Sirsi",
-    defaultLang: "kn",
-    tier: "easy",
-    avatar: "🎩",
-    color: "#F97316", // orange
-    softBg: "#FFF7ED",
-    word: "WARM",
-    row: 1,
-    col: 5,
-    dir: "down",
-    clueNumber: 3,
-    gameType: "easy_quiz_kn",
-    gameTitle: {
-      en: "Fill-in-the-Blank Picture Trivia",
-      ta: "கோடிட்ட இடத்தை நிரப்புக",
-      kn: "ಬಿಟ್ಟ ಸ್ಥಳ ತುಂಬಿ — ಚಿತ್ರ ರಸಪ್ರಶ್ನೆ"
-    }
-  },
-  {
-    id: "ajji",
-    name: "Ajji",
-    realName: "Ajji",
-    city: "Sirsi",
-    defaultLang: "kn",
-    tier: "easy",
-    avatar: "🌺",
-    color: "#14B8A6", // teal
-    softBg: "#F0FDFA",
-    word: "STAR",
-    row: 2,
-    col: 0,
-    dir: "across",
-    clueNumber: 4,
-    gameType: "emoji_match",
-    gameTitle: {
-      en: "Baby Emoji Card Match",
-      ta: "குழந்தை படங்களைப் பொருத்துக",
-      kn: "ಮುದ್ದಾದ ಚಿತ್ರ ಜೋಡಿ ಆಟ"
-    }
+    id: "revati",
+    name: "Rev Aunty",
+    realName: "Revati",
+    city: "Manchester",
+    defaultLang: "en",
+    tier: "tough",
+    avatar: "🦋",
+    avatarImg: "./assets/avatars/revati.jpg",
+    color: "#7C3AED",
+    softBg: "#F5F3FF",
+    word: "NINE",
+    wordIdx: 0,
+    totalSteps: 3,
+    gameType: "baby_gauntlet"
   }
 ];
 
+export const PROPHECY_PLAYERS = [...PLAYERS].sort((a, b) => a.wordIdx - b.wordIdx);
+
 export const PLAYER_BY_ID = Object.fromEntries(PLAYERS.map((p) => [p.id, p]));
+
+export function revealedLetterCount(player, completedCount) {
+  if (!player) return 0;
+  if (completedCount >= player.totalSteps) return player.word.length;
+  return Math.floor((completedCount / player.totalSteps) * player.word.length);
+}
 
 // Crisp standing guy with glasses & tailored suit SVG for Sid
 export const SID_SUIT_SVG = `<svg class="custom-avatar-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Sid in suit and glasses">
@@ -223,6 +191,9 @@ export const SID_SUIT_SVG = `<svg class="custom-avatar-svg" viewBox="0 0 64 64" 
 
 export function renderAvatarHtml(player, sizeClass = "") {
   if (!player) return "";
+  if (player.avatarImg) {
+    return `<span class="avatar-img-wrap ${sizeClass}"><img src="${player.avatarImg}" alt="${player.name}" /></span>`;
+  }
   if (player.avatar === "SID_SUIT_SVG") {
     return `<span class="avatar-svg-wrap ${sizeClass}">${SID_SUIT_SVG}</span>`;
   }
@@ -234,13 +205,49 @@ export function renderAvatarText(player) {
   return player.avatar === "SID_SUIT_SVG" ? "🕴️" : player.avatar;
 }
 
+// Reusable 2-step full-body Pixar dancer metadata (sprinkled across the whole app!)
+export const DANCER_META = {
+  ajja: { imgA: "./assets/dancers/ajja.jpg", imgB: "./assets/dancers/ajja_b.jpg", groove: "groove-bhangra", cheer: "Hurray!" },
+  ajji: { imgA: "./assets/dancers/ajji.jpg", imgB: "./assets/dancers/ajji_b.jpg", groove: "groove-sway", cheer: "Blessed!" },
+  thatha: { imgA: "./assets/dancers/thatha.jpg", imgB: "./assets/dancers/thatha_b.jpg", groove: "groove-disco", cheer: "Woohoo!" },
+  paati: { imgA: "./assets/dancers/paati.jpg", imgB: "./assets/dancers/paati_b.jpg", groove: "groove-sway", cheer: "So happy!" },
+  doddamma: { imgA: "./assets/dancers/doddamma.jpg", imgB: "./assets/dancers/doddamma_b.jpg", groove: "groove-hop", cheer: "Yay!!" },
+  doddappa: { imgA: "./assets/dancers/doddappa.jpg", imgB: "./assets/dancers/doddappa_b.jpg", groove: "groove-bhangra", cheer: "Let's go!" },
+  sid: { imgA: "./assets/dancers/appa.jpg", imgB: "./assets/dancers/appa_b.jpg", groove: "groove-hop", cheer: "We did it!" },
+  ani: { imgA: "./assets/dancers/mommy.jpg?v=2", imgB: "./assets/dancers/mommy_b.jpg?v=2", groove: "groove-disco", cheer: "Love you!" },
+  revati: { imgA: "./assets/dancers/revati.jpg", imgB: "./assets/dancers/revati_b.jpg", groove: "groove-bhangra", cheer: "Party time!" }
+};
+
+export const SITTING_IMG = {
+  ajja: "./assets/sitting/ajja.jpg",
+  ajji: "./assets/sitting/ajji.jpg",
+  thatha: "./assets/sitting/thatha.jpg",
+  paati: "./assets/sitting/paati.jpg",
+  doddamma: "./assets/sitting/doddamma.jpg",
+  doddappa: "./assets/sitting/doddappa.jpg",
+  sid: "./assets/sitting/appa.jpg",
+  ani: "./assets/sitting/mommy.jpg",
+  revati: "./assets/sitting/revati.jpg"
+};
+
+export function renderMiniDancerHtml(playerId, { size = "sm", delayMs = 0, bubble = "" } = {}) {
+  const m = DANCER_META[playerId] || DANCER_META.sid;
+  const p = PLAYER_BY_ID[playerId] || PLAYERS[0];
+  return `
+    <div class="mini-dancer-wrap size-${size}" style="--delay:${delayMs}ms">
+      ${bubble ? `<span class="speech-bubble gold dancer-bubble">${bubble}</span>` : ""}
+      <div class="pixar-dancer-frame mini-${size} ${m.groove}">
+        <img src="${m.imgA}" alt="${p.name} dancing" class="pixar-dancer-img step-a" />
+        <img src="${m.imgB}" alt="${p.name} dancing step 2" class="pixar-dancer-img step-b" />
+      </div>
+    </div>
+  `;
+}
+
 // ============================================================================
-// DUAL 14-LETTER CIPHER PATHS (Exact same 14-letter count!)
+// DUAL 14-LETTER CIPHER PATHS (Extracted from the 9-Word Prophecy!)
 // ============================================================================
-// "alpha" -> MY LITTLE PRINCE (Boy)
-// "omega" -> LITTLE PRINCESS  (Girl)
-// Each entry maps [row, col, letter] in the EXACT target phrase order (spaces omitted)
-// plus a deterministic scrambled order so the Cipher Ring looks super engaging!
+// Every entry is { w: wordIdx (0..8), i: charIdx, ch: letter }
 // ============================================================================
 
 export const REVEAL_PATHS = {
@@ -249,43 +256,28 @@ export const REVEAL_PATHS = {
     displayTitle: "LITTLE PRINCE",
     cipherWords: ["MY", "LITTLE", "PRINCE"],
     throneImg: "./assets/little-prince-throne.jpg",
-    fifa: {
-      ovr: "99",
-      pos: "BOY",
-      club: "HOUSE SID & ANI",
-      tag: "HEIR TO THE THRONE",
-      stats: [
-        { val: "99", lbl: "ROY" },
-        { val: "99", lbl: "JOY" },
-        { val: "99", lbl: "LOV" },
-        { val: "99", lbl: "CUT" },
-        { val: "99", lbl: "SLP" },
-        { val: "99", lbl: "KNG" }
-      ]
-    },
+    videoUrl: "./assets/reveal-boy.mp4",
     // Exact coordinates in target order: M Y L I T T L E P R I N C E
-    goldenCells: [
-      { r: 4, c: 5, ch: "M" },
-      { r: 2, c: 10, ch: "Y" },
-      { r: 4, c: 7, ch: "L" },
-      { r: 4, c: 4, ch: "I" },
-      { r: 1, c: 3, ch: "T" },
-      { r: 2, c: 1, ch: "T" },
-      { r: 8, c: 6, ch: "L" },
-      { r: 4, c: 8, ch: "E" },
-      { r: 4, c: 6, ch: "P" },
-      { r: 7, c: 6, ch: "R" },
-      { r: 6, c: 8, ch: "I" },
-      { r: 3, c: 8, ch: "N" },
-      { r: 6, c: 9, ch: "C" },
-      { r: 5, c: 6, ch: "E" }
+    goldenPositions: [
+      { w: 6, i: 1, ch: "M" },
+      { w: 8, i: 2, ch: "Y" },
+      { w: 1, i: 0, ch: "L" },
+      { w: 0, i: 1, ch: "I" },
+      { w: 2, i: 4, ch: "T" },
+      { w: 4, i: 0, ch: "T" },
+      { w: 5, i: 1, ch: "L" },
+      { w: 0, i: 3, ch: "E" },
+      { w: 5, i: 0, ch: "P" },
+      { w: 7, i: 2, ch: "R" },
+      { w: 1, i: 3, ch: "I" },
+      { w: 0, i: 0, ch: "N" },
+      { w: 3, i: 1, ch: "C" },
+      { w: 2, i: 1, ch: "E" }
     ],
-    // Jumbled order indices (0..13) for the Cipher Ring (no obvious prefix!)
     scrambleOrder: [8, 2, 11, 5, 13, 0, 9, 3, 12, 6, 1, 10, 4, 7],
     theme: {
       primary: "#047857",
       secondary: "#D4AF37",
-      accent: "#F59E0B",
       bgGradient: "radial-gradient(circle at 50% 25%, #27221A 0%, #0D0F14 65%, #050608 100%)",
       confettiColors: ["#FDE047", "#D4AF37", "#F59E0B", "#FFFFFF", "#FEF3C7"]
     },
@@ -305,42 +297,28 @@ export const REVEAL_PATHS = {
     displayTitle: "LITTLE PRINCESS",
     cipherWords: ["LITTLE", "PRINCESS"],
     throneImg: "./assets/little-princess-throne.jpg",
-    fifa: {
-      ovr: "99",
-      pos: "GIRL",
-      club: "HOUSE SID & ANI",
-      tag: "HEIR TO THE THRONE",
-      stats: [
-        { val: "99", lbl: "ROY" },
-        { val: "99", lbl: "JOY" },
-        { val: "99", lbl: "LOV" },
-        { val: "99", lbl: "CUT" },
-        { val: "99", lbl: "SLP" },
-        { val: "99", lbl: "QUN" }
-      ]
-    },
+    videoUrl: "./assets/reveal-girl.mp4",
     // Exact coordinates in target order: L I T T L E P R I N C E S S
-    goldenCells: [
-      { r: 4, c: 7, ch: "L" },
-      { r: 4, c: 4, ch: "I" },
-      { r: 2, c: 1, ch: "T" },
-      { r: 2, c: 9, ch: "T" },
-      { r: 8, c: 6, ch: "L" },
-      { r: 4, c: 8, ch: "E" },
-      { r: 4, c: 6, ch: "P" },
-      { r: 3, c: 5, ch: "R" },
-      { r: 6, c: 8, ch: "I" },
-      { r: 3, c: 8, ch: "N" },
-      { r: 6, c: 9, ch: "C" },
-      { r: 5, c: 6, ch: "E" },
-      { r: 0, c: 8, ch: "S" },
-      { r: 4, c: 3, ch: "S" }
+    goldenPositions: [
+      { w: 1, i: 0, ch: "L" },
+      { w: 0, i: 1, ch: "I" },
+      { w: 2, i: 4, ch: "T" },
+      { w: 4, i: 0, ch: "T" },
+      { w: 8, i: 4, ch: "L" },
+      { w: 0, i: 3, ch: "E" },
+      { w: 5, i: 0, ch: "P" },
+      { w: 7, i: 2, ch: "R" },
+      { w: 1, i: 3, ch: "I" },
+      { w: 0, i: 0, ch: "N" },
+      { w: 3, i: 1, ch: "C" },
+      { w: 2, i: 1, ch: "E" },
+      { w: 2, i: 5, ch: "S" },
+      { w: 6, i: 0, ch: "S" }
     ],
     scrambleOrder: [6, 0, 9, 3, 11, 12, 7, 1, 10, 4, 13, 8, 2, 5],
     theme: {
       primary: "#6D28D9",
       secondary: "#D4AF37",
-      accent: "#F59E0B",
       bgGradient: "radial-gradient(circle at 50% 25%, #271E1A 0%, #0D0F14 65%, #050608 100%)",
       confettiColors: ["#FDE047", "#D4AF37", "#F59E0B", "#FFFFFF", "#FEF3C7"]
     },
@@ -358,180 +336,395 @@ export const REVEAL_PATHS = {
 };
 
 // ============================================================================
-// ALL 8 PLAYER MINI-GAME DATA SETS
+// ALL 9 PLAYER MINI-GAME DATA SETS
 // ============================================================================
 
 export const GAME_DATA = {
-  // 1. DODDAPPA (Harish) — Stage 1: Hard-Mode 5-Letter Wordle -> unlocks S, I, M
-  //                        Stage 2: Mini-Connections (3 groups) -> unlocks P, L, E
+  // 1. DODDAPPA (Harish) — 3-Stage Baby Gauntlet: Wordle + Clever Connections + Open Word Ladder
   doddappa: {
     wordle: {
-      target: "PLUMB", // Tricky, fair, classic 5-letter English word!
-      hint: "A carpenter's tool to check if a wall is perfectly straight — also means 'exact' or 'vertical' (starts with P, ends with B).",
-      unlockIndices: [0, 1, 2] // unlocks S, I, M
+      target: "STORK",
+      hint: "In classic fairy tales, this tall white bird delivers newborn babies! (Starts with S, ends with K)"
     },
     connections: {
+      order: [
+        "KID", "CRIB", "STAR", "ROCKER",
+        "JOEY", "CRADLE", "SWING", "CUB",
+        "ROCK", "MOBILE", "FAWN", "BOUGH"
+      ],
       groups: [
         {
-          id: "g1",
-          title: "Things That Have a 'Crown'",
-          color: "#F59E0B",
-          bg: "#FEF3C7",
-          words: ["TOOTH", "KING", "TREE", "WATCH"],
-          unlockIndex: 3 // unlocks P
-        },
-        {
-          id: "g2",
+          id: "d1",
           title: "Baby Animal Names",
-          color: "#0EA5E9",
-          bg: "#E0F2FE",
-          words: ["FAWN", "JOEY", "CALF", "CUB"],
-          unlockIndex: 4 // unlocks L
+          color: "#047857",
+          bg: "#ECFDF5",
+          words: ["KID", "CUB", "JOEY", "FAWN"]
         },
         {
-          id: "g3",
-          title: "Words Before 'STAR'",
-          color: "#8B5CF6",
-          bg: "#EDE9FE",
-          words: ["ROCK", "NORTH", "SHOOTING", "SUPER"],
-          unlockIndex: 5 // unlocks E
+          id: "d2",
+          title: "Nursery Gear & Furniture",
+          color: "#B45309",
+          bg: "#FEF3C7",
+          words: ["CRIB", "SWING", "MOBILE", "ROCKER"]
+        },
+        {
+          id: "d3",
+          title: "Classic Lullaby Words",
+          color: "#6D28D9",
+          bg: "#F5F3FF",
+          words: ["STAR", "CRADLE", "BOUGH", "ROCK"]
         }
       ]
+    },
+    ladder: {
+      start: "BABY",
+      end: "LOVE",
+      prompt: "Transform BABY into LOVE! Change ONE letter at a time using any valid 4-letter English words — take as many steps as you need!",
+      hintPath: "One possible path: BABY → BABE → BARE → BORE → LORE → LOVE"
     }
   },
 
-  // 2. DODDAMMA (Anu) — 2 Word Ladders + 3 Cryptic Wordplay Riddles -> P, E, A, R, L
+  // 2. DODDAMMA (Anu) — 3-Stage Baby Gauntlet (Different Words!)
   doddamma: {
-    steps: [
-      {
-        type: "ladder",
-        badge: "Word Ladder 1",
-        start: "STAR",
-        end: "SWAY",
-        clue: "Change ONE letter from STAR to get the middle word ('to remain in place'), then change one letter to reach SWAY!",
-        answer: "STAY",
-        hint: "Rhymes with PLAY — 'Please ____ a little longer!'"
-      },
-      {
-        type: "ladder",
-        badge: "Word Ladder 2",
-        start: "GOLD",
-        end: "BOND",
-        clue: "Change ONE letter from GOLD to get the middle word ('brave and daring'), then change one letter to reach BOND!",
-        answer: "BOLD",
-        hint: "Starts with B, ends with OLD."
-      },
-      {
-        type: "text",
-        badge: "Cryptic Anagram",
-        clue: "Rearrange all 6 letters of the word SILENT to find the single skill every great detective needs!",
-        answer: ["LISTEN"],
-        hint: "What you do with your ears (6 letters, starts with L)."
-      },
-      {
-        type: "text",
-        badge: "Wordplay Riddle",
-        clue: "What 5-letter English word actually becomes 'shorter' when you add two letters to the end of it?",
-        answer: ["SHORT"],
-        hint: "Add 'E-R' to the end of this 5-letter word!"
-      },
-      {
-        type: "text",
-        badge: "Classic Riddle",
-        clue: "I have cities without houses, mountains without trees, and oceans without a single drop of water. What am I? (3 letters)",
-        answer: ["MAP", "A MAP"],
-        hint: "You look at this to find San Ramon, Sirsi, and Dubai!"
-      }
-    ]
+    wordle: {
+      target: "CHILD",
+      hint: "A precious little one growing up fast — rhymes with WILD!"
+    },
+    connections: {
+      order: [
+        "CRY", "BANANA", "COOS", "SUGAR",
+        "PEAS", "NAPS", "FUR", "PUREE",
+        "GIGGLES", "WATER", "CEREAL", "CRAWLS"
+      ],
+      groups: [
+        {
+          id: "a1",
+          title: "Words Before 'BABY'",
+          color: "#6D28D9",
+          bg: "#F5F3FF",
+          words: ["CRY", "FUR", "SUGAR", "WATER"]
+        },
+        {
+          id: "a2",
+          title: "Baby's First Foods",
+          color: "#047857",
+          bg: "#ECFDF5",
+          words: ["BANANA", "PUREE", "PEAS", "CEREAL"]
+        },
+        {
+          id: "a3",
+          title: "Things a Baby Does",
+          color: "#B45309",
+          bg: "#FEF3C7",
+          words: ["COOS", "CRAWLS", "GIGGLES", "NAPS"]
+        }
+      ]
+    },
+    ladder: {
+      start: "CRIB",
+      end: "GROW",
+      prompt: "Transform CRIB into GROW! Change ONE letter at a time using any valid 4-letter English words — take as many steps as you need!",
+      hintPath: "One possible path: CRIB → CRAB → CRAW → CROW → GROW"
+    }
   },
 
-  // 3. PAATI (San Ramon — Tamil UI, Tough!) — 5 Tamil-guided Scrambles & Missing Link -> T, R, U, S, T
+  // 3. REV AUNTY (Revati) — 3-Stage Baby Gauntlet (Different Words!)
+  revati: {
+    wordle: {
+      target: "BIRTH",
+      hint: "The unforgettable day a newborn enters the world! (Starts with B, ends with H)"
+    },
+    connections: {
+      order: [
+        "DUCK", "PUMPKIN", "SHOWER", "TOWEL",
+        "PEANUT", "STEPS", "BUBBLE", "BUG",
+        "BOOM", "LOTION", "MUFFIN", "SITTER"
+      ],
+      groups: [
+        {
+          id: "r1",
+          title: "Baby Bath Time",
+          color: "#047857",
+          bg: "#ECFDF5",
+          words: ["DUCK", "BUBBLE", "TOWEL", "LOTION"]
+        },
+        {
+          id: "r2",
+          title: "Sweet Baby Pet Names",
+          color: "#B45309",
+          bg: "#FEF3C7",
+          words: ["PUMPKIN", "PEANUT", "MUFFIN", "BUG"]
+        },
+        {
+          id: "r3",
+          title: "Words After 'BABY'",
+          color: "#6D28D9",
+          bg: "#F5F3FF",
+          words: ["SHOWER", "BOOM", "SITTER", "STEPS"]
+        }
+      ]
+    },
+    ladder: {
+      start: "COLD",
+      end: "WARM",
+      prompt: "Warm up the baby's milk bottle! Transform COLD into WARM by changing ONE letter at a time — take as many valid 4-letter steps as you need!",
+      hintPath: "One possible path: COLD → CORD → WORD → WORM → WARM"
+    }
+  },
+
+  // 4. PAATI — 10 Visual Tamil Proverb Rebus Puzzles (பழமொழிகள்) + Voice Mic + Tap Cards
   paati: {
-    steps: [
+    proverbs: [
       {
-        badge: { en: "Scramble 1", ta: "புதிர் 1 · எழுத்து ஜோடி", kn: "ಒಗಟು 1" },
-        emoji: "🌙",
-        clue: {
-          en: "Unscramble the English word: The glowing silver circle we see in the night sky!",
-          ta: "இரவு வானில் ஒளிரும் வெள்ளி நிலா! கீழே உள்ள ஆங்கில எழுத்துக்களைச் சரியாக அடுக்குங்கள்:",
-          kn: "ರಾತ್ರಿ ಆಕಾಶದಲ್ಲಿ ಹೊಳೆಯುವ ಚಂದ್ರ (ಇಂಗ್ಲಿಷ್ ಪದ ಜೋಡಿಸಿ):"
-        },
-        answer: "MOON",
-        scrambled: ["O", "N", "M", "O"],
-        hint: {
-          en: "Starts with M (4 letters)",
-          ta: "M என்ற எழுத்தில் தொடங்கும் (4 எழுத்துக்கள்)",
-          kn: "M ಅಕ್ಷರದಿಂದ ಶುರುವಾಗುತ್ತದೆ"
-        }
+        visual: "💧 + 💧 + 💧  ➔  🌊",
+        sub: { en: "Tiny drops become a flood", ta: "படத்தைப் பார்த்து பழமொழியைக் கண்டுபிடியுங்கள்!" },
+        answer: "சிறுதுளி பெருவெள்ளம்",
+        keywords: ["சிறுதுளி", "பெருவெள்ளம்", "siruthuli", "peruvellam"],
+        options: [
+          "சிறுதுளி பெருவெள்ளம்",
+          "ஆழம் தெரியாமல் காலை விடாதே",
+          "நெருப்பில்லாமல் புகையாது"
+        ]
       },
       {
-        badge: { en: "Scramble 2", ta: "புதிர் 2 · எழுத்து ஜோடி", kn: "ಒಗಟು 2" },
-        emoji: "🍯",
-        clue: {
-          en: "Sweet golden nectar made by busy little bees!",
-          ta: "சுறுசுறுப்பான தேனீக்கள் சேகரிக்கும் இனிப்பான தங்கத் தேன்! ஆங்கில வார்த்தையை அடுக்குங்கள்:",
-          kn: "ಜೇನುನೊಣಗಳು ಮಾಡುವ ಸಿಹಿ ಜೇನುತುಪ್ಪ (ಇಂಗ್ಲಿಷ್ ಪದ):"
-        },
-        answer: "HONEY",
-        scrambled: ["E", "H", "Y", "N", "O"],
-        hint: {
-          en: "Starts with H, ends with Y (5 letters)",
-          ta: "H-ல் தொடங்கி Y-ல் முடியும் (5 எழுத்துக்கள்)",
-          kn: "H ನಿಂದ ಶುರುವಾಗಿ Y ನಲ್ಲಿ ಮುಗಿಯುತ್ತದೆ"
-        }
+        visual: "🔥 ❌  ➔  💨 ❌",
+        sub: { en: "No fire, no smoke", ta: "இந்தப் படப் புதிர் எந்தப் பழமொழியைக் குறிக்கிறது?" },
+        answer: "நெருப்பில்லாமல் புகையாது",
+        keywords: ["நெருப்பில்லாமல்", "புகையாது", "neruppu", "pugaiyathu"],
+        options: [
+          "காற்றுள்ள போதே தூற்றிக்கொள்",
+          "நெருப்பில்லாமல் புகையாது",
+          "குரைக்கிற நாய் கடிக்காது"
+        ]
       },
       {
-        badge: { en: "Scramble 3", ta: "புதிர் 3 · தென்னிந்திய ஸ்பெஷல்!", kn: "ಒಗಟು 3" },
-        emoji: "☕",
-        clue: {
-          en: "The warm South Indian filter drink that kicks off every morning!",
-          ta: "தென்னிந்தியாவில் ஒவ்வொரு காலையும் சுடச்சுடத் தொடங்கும் மணமான பானம்! ஆங்கில வார்த்தை:",
-          kn: "ಪ್ರತಿ ಬೆಳಿಗ್ಗೆ ದಕ್ಷಿಣ ಭಾರತದಲ್ಲಿ ಕುಡಿಯುವ ಬಿಸಿ ಪಾನೀಯ:"
-        },
-        answer: "COFFEE",
-        scrambled: ["F", "O", "E", "C", "E", "F"],
-        hint: {
-          en: "Starts with C (6 letters — filter ____!)",
-          ta: "C-ல் தொடங்கும் (ஃபில்டர் _____!)",
-          kn: "C ಇಂದ ಶುರುವಾಗುತ್ತದೆ (ಫಿಲ್ಟರ್ _____!)"
-        }
+        visual: "🐘  +  👣 ⤵️",
+        sub: { en: "Even the mightiest can slip", ta: "படத்தை வைத்து தமிழ் பழமொழியைச் சொல்லுங்கள்!" },
+        answer: "யானைக்கும் அடி சறுக்கும்",
+        keywords: ["யானைக்கும்", "சறுக்கும்", "yaanai", "sarukkum"],
+        options: [
+          "யானைக்கும் அடி சறுக்கும்",
+          "ஆனை வரும் பின்னே மணியோசை வரும் முன்னே",
+          "பூனை கண்ணை மூடிக்கொண்டால்"
+        ]
       },
       {
-        badge: { en: "Missing-Link Puzzle!", ta: "புதிர் 4 · இணைப்பு வார்த்தை!", kn: "ಒಗಟು 4" },
-        emoji: "💡",
-        clue: {
-          en: "Find ONE English word that fits after all three: SUN____ · MOON____ · STAR____",
-          ta: "மூன்று வார்த்தைகளுக்கும் பின்னால் பொருந்தும் ஒரே ஆங்கில வார்த்தை எது? SUN____ · MOON____ · STAR____",
-          kn: "ಈ ಮೂರಕ್ಕೂ ಹೊಂದುವ ಒಂದೇ ಇಂಗ್ಲಿಷ್ ಪದ ಯಾವುದು? SUN____ · MOON____ · STAR____"
-        },
-        answer: "LIGHT",
-        scrambled: ["G", "L", "T", "I", "H"],
-        hint: {
-          en: "Means 'bright glow' (வெளிச்சம்) — starts with L!",
-          ta: "தமிழில் 'வெளிச்சம்' என்று அர்த்தம் — L-ல் தொடங்கும்!",
-          kn: "ಕನ್ನಡದಲ್ಲಿ 'ಬೆಳಕು' — L ನಿಂದ ಶುರುವಾಗುತ್ತದೆ!"
-        }
+        visual: "🌬️ 🌾  ➔  🧺 ⏰",
+        sub: { en: "Act while the wind blows", ta: "சரியான பழமொழியைத் தேர்ந்தெடுங்கள்!" },
+        answer: "காற்றுள்ள போதே தூற்றிக்கொள்",
+        keywords: ["காற்றுள்ள", "தூற்றிக்கொள்", "kaatru", "thootri"],
+        options: [
+          "சிறுதுளி பெருவெள்ளம்",
+          "பொறுத்தார் பூமி ஆள்வார்",
+          "காற்றுள்ள போதே தூற்றிக்கொள்"
+        ]
       },
       {
-        badge: { en: "Final Baby Scramble!", ta: "கடைசி புதிர் 5 · குழந்தை சிறப்பு!", kn: "ಒಗಟು 5" },
-        emoji: "🛏️",
-        clue: {
-          en: "A cozy little rocking bed for a newborn baby!",
-          ta: "பிறந்த குழந்தையைத் தாலாட்டித் தூங்க வைக்கும் அழகான தொட்டில்! ஆங்கில வார்த்தையை அடுக்குங்கள்:",
-          kn: "ಪುಟ್ಟ ಮಗುವನ್ನು ತೂಗಿ ಮಲಗಿಸುವ ತೊಟ್ಟಿಲು (ಇಂಗ್ಲಿಷ್ ಪದ):"
-        },
-        answer: "CRADLE",
-        scrambled: ["A", "D", "C", "E", "R", "L"],
-        hint: {
-          en: "Starts with C-R (6 letters)",
-          ta: "C-R என்ற எழுத்துக்களில் தொடங்கும் (6 எழுத்துக்கள்)",
-          kn: "C-R ನಿಂದ ಶುರುವಾಗುತ್ತದೆ"
-        }
+        visual: "🐢 ⏳  ➔  🌍 👑",
+        sub: { en: "Patience rules the world", ta: "படத்தைப் பார்த்து பழமொழியைக் கண்டுபிடியுங்கள்!" },
+        answer: "பொறுத்தார் பூமி ஆள்வார்",
+        keywords: ["பொறுத்தார்", "பூமி", "poruthar", "bhoomi"],
+        options: [
+          "பொறுத்தார் பூமி ஆள்வார்",
+          "ஒரு கை தட்டினால் ஓசை எழாது",
+          "அளவுக்கு மிஞ்சினால் அமுதமும் நஞ்சு"
+        ]
+      },
+      {
+        visual: "✋ ❌ 🔊  |  ✋ + ✋ ➔ 👏",
+        sub: { en: "It takes two hands to clap", ta: "இந்தப் படப் புதிருக்கான பழமொழி எது?" },
+        answer: "ஒரு கை தட்டினால் ஓசை எழாது",
+        keywords: ["ஒரு கை", "ஓசை", "oru kai", "osai"],
+        options: [
+          "ஒரு பானை சோற்றுக்கு ஒரு சோறு பதம்",
+          "ஒரு கை தட்டினால் ஓசை எழாது",
+          "யானைக்கும் அடி சறுக்கும்"
+        ]
+      },
+      {
+        visual: "🍲  ➔  1️⃣ 🍚 ✅",
+        sub: { en: "One grain tests the whole pot", ta: "சமையல் பழமொழியைக் கண்டுபிடியுங்கள்!" },
+        answer: "ஒரு பானை சோற்றுக்கு ஒரு சோறு பதம்",
+        keywords: ["ஒரு பானை", "சோறு", "paanai", "soru"],
+        options: [
+          "ஒரு பானை சோற்றுக்கு ஒரு சோறு பதம்",
+          "உப்பிட்டவரை உள்ளளவும் நினை",
+          "அளவுக்கு மிஞ்சினால் அமுதமும் நஞ்சு"
+        ]
+      },
+      {
+        visual: "🍯 ⬆️⬆️  ➔  ☠️",
+        sub: { en: "Too much nectar turns to poison", ta: "படப் புதிரைக் கண்டுபிடியுங்கள்!" },
+        answer: "அளவுக்கு மிஞ்சினால் அமுதமும் நஞ்சு",
+        keywords: ["அளவுக்கு", "அமுதமும்", "நஞ்சு", "alavukku", "amudham"],
+        options: [
+          "நெருப்பில்லாமல் புகையாது",
+          "அளவுக்கு மிஞ்சினால் அமுதமும் நஞ்சு",
+          "சிறுதுளி பெருவெள்ளம்"
+        ]
+      },
+      {
+        visual: "🐱 👀 ❌  ➔  🌍 🌑 ?",
+        sub: { en: "Cat closes its eyes — does the world go dark?", ta: "இந்த வேடிக்கை பழமொழி எது?" },
+        answer: "பூனை கண்ணை மூடிக்கொண்டால் உலகம் இருண்டு விடுமா?",
+        keywords: ["பூனை", "இருண்டு", "poonai", "irundu"],
+        options: [
+          "பூனை கண்ணை மூடிக்கொண்டால் உலகம் இருண்டு விடுமா?",
+          "குரைக்கிற நாய் கடிக்காது",
+          "யானைக்கும் அடி சறுக்கும்"
+        ]
+      },
+      {
+        visual: "🐕 📢 🔊  ➔  🦷 ❌",
+        sub: { en: "All bark, no bite", ta: "கடைசிப் பழமொழி!" },
+        answer: "குரைக்கிற நாய் கடிக்காது",
+        keywords: ["குரைக்கிற", "நாய்", "கடிக்காது", "naai", "kadikkathu"],
+        options: [
+          "காற்றுள்ள போதே தூற்றிக்கொள்",
+          "பொறுத்தார் பூமி ஆள்வார்",
+          "குரைக்கிற நாய் கடிக்காது"
+        ]
       }
     ]
   },
 
-  // 4. SID (San Ramon — EN, Tough) — 5 Logic & Mini-Cipher Locks -> S, H, I, N, E
+  // 5. THATHA — 10 Classic Tamil Cinema Lyric Trivia Questions (SPB & TMS Mix!)
+  thatha: {
+    questions: [
+      {
+        lyricTa: "“காதலின் தீபம் ஒன்று, ஏற்றினாளே என் நெஞ்சில்…”",
+        lyricEn: "Kadhalin Deepam Ondru — (SPB Classic)",
+        prompt: {
+          en: "Who is the HERO of this classic movie (Thambikku Entha Ooru)?",
+          ta: "இந்தப் புகழ்பெற்ற பாடல் இடம்பெற்ற படத்தில் நடித்த கதாநாயகன் (Hero) யார்?"
+        },
+        options: [
+          { id: "a", label: { en: "Rajinikanth", ta: "ரஜினிகாந்த் (Rajinikanth)" }, correct: true },
+          { id: "b", label: { en: "Kamal Haasan", ta: "கமல்ஹாசன் (Kamal Haasan)" }, correct: false },
+          { id: "c", label: { en: "Mohan", ta: "மோகன் (Mohan)" }, correct: false }
+        ]
+      },
+      {
+        lyricTa: "“நான் ஆணையிட்டால், அது நடந்துவிட்டால்…”",
+        lyricEn: "Naan Aanaiyittal — (Enga Veettu Pillai)",
+        prompt: {
+          en: "Who SANG this legendary evergreen MGR song?",
+          ta: "எம்.ஜி.ஆர் நடித்த இந்தப் புகழ்பெற்ற பாடலைப் பாடியவர் யார்?"
+        },
+        options: [
+          { id: "a", label: { en: "S.P. Balasubrahmanyam (SPB)", ta: "எஸ்.பி. பாலசுப்பிரமணியம் (SPB)" }, correct: false },
+          { id: "b", label: { en: "T.M. Soundararajan (TMS)", ta: "டி.எம். சௌந்தரராஜன் (TMS)" }, correct: true },
+          { id: "c", label: { en: "K.J. Yesudas", ta: "கே.ஜே. யேசுதாஸ் (Yesudas)" }, correct: false }
+        ]
+      },
+      {
+        lyricTa: "“இளைய நிலா பொழிகிறதே, இதயம் வரை நனைகிறதே…”",
+        lyricEn: "Ilayaa Nilaa Pozhigirathe — (SPB & Ilaiyaraaja)",
+        prompt: {
+          en: "Who is the HERO holding the guitar in this classic song?",
+          ta: "இந்தப் பாடலில் கிட்டார் வாசித்து நடித்த கதாநாயகன் (Hero) யார்?"
+        },
+        options: [
+          { id: "a", label: { en: "Mohan", ta: "மோகன் (Mohan)" }, correct: true },
+          { id: "b", label: { en: "Sivakumar", ta: "சிவகுமார் (Sivakumar)" }, correct: false },
+          { id: "c", label: { en: "Vijayakanth", ta: "விஜயகாந்த் (Vijayakanth)" }, correct: false }
+        ]
+      },
+      {
+        lyricTa: "“போனால் போகட்டும் போடா, இந்த பூமியில் நிலையாய் வாழ்ந்தவர் யாரடா…”",
+        lyricEn: "Ponaal Pogattum Poda — (TMS Classic)",
+        prompt: {
+          en: "Which legendary actor is the HERO in this immortal TMS song?",
+          ta: "டி.எம்.எஸ் பாடிய இந்த அழியாத பாடலில் நடித்த மகா நடிகர் யார்?"
+        },
+        options: [
+          { id: "a", label: { en: "M.G. Ramachandran (MGR)", ta: "எம்.ஜி.ஆர் (MGR)" }, correct: false },
+          { id: "b", label: { en: "Sivaji Ganesan", ta: "சிவாஜி கணேசன் (Sivaji Ganesan)" }, correct: true },
+          { id: "c", label: { en: "Gemini Ganesan", ta: "ஜெமினி கணேசன் (Gemini Ganesan)" }, correct: false }
+        ]
+      },
+      {
+        lyricTa: "“மண்ணில் இந்தக் காதலன்றி யாரும் வாழ்தல் கூடுமோ…”",
+        lyricEn: "Mannil Indha Kadhalandri — (Keladi Kanmani — Breathless Hit!)",
+        prompt: {
+          en: "Who BOTH sang AND acted as the HERO in this movie?",
+          ta: "மூச்சு விடாமல் பாடியதோடு, இந்தப் படத்தில் கதாநாயகனாகவும் நடித்தவர் யார்?"
+        },
+        options: [
+          { id: "a", label: { en: "S.P. Balasubrahmanyam (SPB)", ta: "எஸ்.பி. பாலசுப்பிரமணியம் (SPB)" }, correct: true },
+          { id: "b", label: { en: "Karthik", ta: "கார்த்திக் (Karthik)" }, correct: false },
+          { id: "c", label: { en: "Prabhu", ta: "பிரபு (Prabhu)" }, correct: false }
+        ]
+      },
+      {
+        lyricTa: "“அதோ அந்தப் பறவை போல வாழ வேண்டும்…”",
+        lyricEn: "Atho Antha Paravai Pola — (TMS & MGR)",
+        prompt: {
+          en: "Which classic MGR movie is this famous TMS song from?",
+          ta: "டி.எம்.எஸ் பாடிய இந்தப் புகழ்பெற்ற பாடல் எந்தப் படத்தில் இடம்பெற்றது?"
+        },
+        options: [
+          { id: "a", label: { en: "Aayirathil Oruvan", ta: "ஆயிரத்தில் ஒருவன் (Aayirathil Oruvan)" }, correct: true },
+          { id: "b", label: { en: "Nadodi Mannan", ta: "நாடோடி மன்னன் (Nadodi Mannan)" }, correct: false },
+          { id: "c", label: { en: "Ulagam Sutrum Valiban", ta: "உலகம் சுற்றும் வாலிபன்" }, correct: false }
+        ]
+      },
+      {
+        lyricTa: "“நிலாவே வா, செல்லாதே வா…”",
+        lyricEn: "Nilave Vaa, Sellathe Vaa — (SPB & Ilaiyaraaja)",
+        prompt: {
+          en: "Which beloved Mani Ratnam movie is this SPB masterpiece from?",
+          ta: "எஸ்.பி.பி பாடிய இந்த இனிமையான பாடல் எந்தப் படத்தில் இடம்பெற்றது?"
+        },
+        options: [
+          { id: "a", label: { en: "Nayakan", ta: "நாயகன் (Nayakan)" }, correct: false },
+          { id: "b", label: { en: "Mouna Ragam", ta: "மௌன ராகம் (Mouna Ragam)" }, correct: true },
+          { id: "c", label: { en: "Roja", ta: "ரோஜா (Roja)" }, correct: false }
+        ]
+      },
+      {
+        lyricTa: "“உலகம் பிறந்தது எனக்காக, ஓடும் நதிகளும் எனக்காக…”",
+        lyricEn: "Ulagam Piranthathu Enakkaga — (Paasam)",
+        prompt: {
+          en: "Who SANG this timeless golden classic?",
+          ta: "இந்தப் பொன்விழா காலத்துப் பாடலைப் பாடிய பின்னணிப் பாடகர் யார்?"
+        },
+        options: [
+          { id: "a", label: { en: "T.M. Soundararajan (TMS)", ta: "டி.எம். சௌந்தரராஜன் (TMS)" }, correct: true },
+          { id: "b", label: { en: "P.B. Sreenivas", ta: "பி.பி. ஸ்ரீனிவாஸ் (PBS)" }, correct: false },
+          { id: "c", label: { en: "S.P. Balasubrahmanyam (SPB)", ta: "எஸ்.பி. பாலசுப்பிரமணியம் (SPB)" }, correct: false }
+        ]
+      },
+      {
+        lyricTa: "“கல்யாண மாலை கொண்டாடும் பெண்ணே…”",
+        lyricEn: "Kalyana Maalai — (Pudhu Pudhu Arthangal)",
+        prompt: {
+          en: "Who SANG this unforgettable Ilaiyaraaja hit?",
+          ta: "இளையராஜா இசையில் இந்த மறக்க முடியாத பாடலைப் பாடியவர் யார்?"
+        },
+        options: [
+          { id: "a", label: { en: "Mano", ta: "மனோ (Mano)" }, correct: false },
+          { id: "b", label: { en: "S.P. Balasubrahmanyam (SPB)", ta: "எஸ்.பி. பாலசுப்பிரமணியம் (SPB)" }, correct: true },
+          { id: "c", label: { en: "T.M. Soundararajan (TMS)", ta: "டி.எம். சௌந்தரராஜன் (TMS)" }, correct: false }
+        ]
+      },
+      {
+        lyricTa: "“சிப்பி இருக்குது முத்தும் இருக்குது, திறந்து பார்க்க நேரம் இல்லடி ராஜாத்தி…”",
+        lyricEn: "Sippi Irukkuthu — (Varumayin Niram Sivappu — SPB & S. Janaki)",
+        prompt: {
+          en: "Who is the HERO dancing in this joyful classic song?",
+          ta: "இந்தக் கொண்டாட்டமான பாடலில் நடித்த கதாநாயகன் (Hero) யார்?"
+        },
+        options: [
+          { id: "a", label: { en: "Rajinikanth", ta: "ரஜினிகாந்த் (Rajinikanth)" }, correct: false },
+          { id: "b", label: { en: "Sivaji Ganesan", ta: "சிவாஜி கணேசன் (Sivaji Ganesan)" }, correct: false },
+          { id: "c", label: { en: "Kamal Haasan", ta: "கமல்ஹாசன் (Kamal Haasan)" }, correct: true }
+        ]
+      }
+    ]
+  },
+
+  // 6. SID — 5 Logic & Mini-Cipher Locks -> PLANET
   sid: {
     steps: [
       {
@@ -539,21 +732,21 @@ export const GAME_DATA = {
         prompt: "What number comes next in this sequence?",
         display: "2,  6,  12,  20,  30,  ?",
         answer: ["42"],
-        hint: "Look at the jump between consecutive numbers: +4, +6, +8, +10..."
+        hint: "Look at the differences between consecutive numbers: +4, +6, +8, +10..."
       },
       {
         badge: "Cipher Lock 2 · Shift -1",
-        prompt: "Each letter below was shifted FORWARD by 1 in the alphabet (A→B, B→C). Shift each letter BACK by 1 to decode the 4-letter word:",
+        prompt: "Each letter below was shifted FORWARD by 1 (A→B, B→C). Shift each letter BACK by 1 to decode the 4-letter word:",
         display: "C  B  C  Z",
         answer: ["BABY"],
         hint: "C goes back to B, B goes back to A..."
       },
       {
         badge: "Brain Teaser 3 · Classic Trap",
-        prompt: "A stroller toy and a rattle cost $1.10 together. The toy costs $1.00 MORE than the rattle. How many CENTS does the rattle cost? (Enter just the number)",
+        prompt: "A stroller toy and a rattle cost $1.10 together. The toy costs $1.00 MORE than the rattle. How many CENTS does the rattle cost?",
         display: "Toy + Rattle = $1.10",
         answer: ["5", "05", "5 CENTS", "$0.05", ".05"],
-        hint: "Careful—it's NOT 10 cents! If the rattle is 5¢, the toy is $1.05, total = $1.10!"
+        hint: "Careful — not 10¢! If the rattle is 5¢, the toy is $1.05, total = $1.10."
       },
       {
         badge: "Symbol Lock 4 · Equation",
@@ -567,12 +760,12 @@ export const GAME_DATA = {
         prompt: "Which 5-letter English word is pronounced the EXACT same way even if you remove its last 4 letters?",
         display: "_ _ _ _ _",
         answer: ["QUEUE"],
-        hint: "Think of a British word for standing in a line (starts with Q)!"
+        hint: "A British word for standing in a line (starts with Q)."
       }
     ]
   },
 
-  // 5. ANI (San Ramon — EN, Tough) — 5 Visual Rebus Puzzles -> M, A, G, I, C
+  // 7. ANI — 5 Visual Rebus Puzzles -> SMILE
   ani: {
     steps: [
       {
@@ -583,7 +776,7 @@ export const GAME_DATA = {
         prompt: "Decode this classic 2-word phrase:",
         answer: ["I UNDERSTAND", "UNDERSTAND"],
         choices: ["I UNDERSTAND", "STAND UP", "OVERSTAND", "I STAND BY"],
-        hint: "'I' is literally placed UNDER 'STAND'!"
+        hint: "'I' is placed UNDER 'STAND'."
       },
       {
         badge: "Visual Rebus 2",
@@ -593,7 +786,7 @@ export const GAME_DATA = {
         prompt: "Decode this romantic 3-word phrase:",
         answer: ["HEAD OVER HEELS"],
         choices: ["HEAD OVER HEELS", "TOP TO BOTTOM", "HEELS ON HEAD", "HEAD FIRST"],
-        hint: "HEAD is positioned right OVER HEELS!"
+        hint: "HEAD is right OVER HEELS."
       },
       {
         badge: "Visual Rebus 3",
@@ -604,7 +797,7 @@ export const GAME_DATA = {
         prompt: "Decode this very fitting pregnancy phrase! (4 words)",
         answer: ["BUN IN THE OVEN", "A BUN IN THE OVEN"],
         choices: ["BUN IN THE OVEN", "HOT CROSS BUN", "BAKING BREAD", "WARM OVEN"],
-        hint: "Look closely — 'BUN' is literally sitting INSIDE the word 'OVEN'!"
+        hint: "'BUN' is literally sitting INSIDE 'OVEN'!"
       },
       {
         badge: "Visual Rebus 4",
@@ -612,7 +805,7 @@ export const GAME_DATA = {
         prompt: "Decode this 5-word idiom (look at the color & what's inside!):",
         answer: ["ONCE IN A BLUE MOON"],
         choices: ["ONCE IN A BLUE MOON", "FULL BLUE MOON", "MOONLIGHT ONCE", "BLUE SKY NIGHT"],
-        hint: "'ONCE' is inside a blue 'MOON'!"
+        hint: "'ONCE' is inside a blue 'MOON'."
       },
       {
         badge: "Visual Rebus 5",
@@ -622,208 +815,217 @@ export const GAME_DATA = {
         prompt: "How Sid & Ani feel right now! (3-word phrase):",
         answer: ["WALKING ON AIR", "WALK ON AIR"],
         choices: ["WALKING ON AIR", "FLOATING HIGH", "AIR WALK", "UP IN THE AIR"],
-        hint: "'WALKING' is right ON top of 'AIR'!"
+        hint: "'WALKING' is right ON top of 'AIR'."
       }
     ]
   },
 
-  // 6. THATHA (San Ramon — Tamil UI, Easy) — 4 Cheerful Quiz Questions -> C, I, T, Y
-  thatha: {
-    questions: [
-      {
-        emoji: "🤰",
-        prompt: {
-          en: "How many months does a baby usually grow inside Amma's tummy before arriving?",
-          ta: "குழந்தை பிறப்பதற்கு முன் அம்மாவின் வயிற்றில் பொதுவாக எத்தனை மாதங்கள் வளரும்?",
-          kn: "ಮಗು ಹುಟ್ಟುವ ಮೊದಲು ಅಮ್ಮನ ಹೊಟ್ಟೆಯಲ್ಲಿ ಸಾಮಾನ್ಯವಾಗಿ ಎಷ್ಟು ತಿಂಗಳು ಬೆಳೆಯುತ್ತದೆ?"
-        },
-        options: [
-          { id: "a", label: { en: "9 Months", ta: "9 மாதங்கள்", kn: "9 ತಿಂಗಳು" }, correct: true },
-          { id: "b", label: { en: "3 Months", ta: "3 மாதங்கள்", kn: "3 ತಿಂಗಳು" }, correct: false },
-          { id: "c", label: { en: "18 Months", ta: "18 மாதங்கள்", kn: "18 ತಿಂಗಳು" }, correct: false }
-        ]
-      },
-      {
-        emoji: "🦘",
-        prompt: {
-          en: "Which adorable animal carries its baby safely in a cozy front pouch?",
-          ta: "தன் குட்டியை வயிற்றில் உள்ள பையில் பத்திரமாகச் சுமந்து செல்லும் விலங்கு எது?",
-          kn: "ತನ್ನ ಮರಿಯನ್ನು ಹೊಟ್ಟೆಯ ಚೀಲದಲ್ಲಿ ಸುರಕ್ಷಿತವಾಗಿ ಹೊತ್ತೊಯ್ಯುವ ಪ್ರಾಣಿ ಯಾವುದು?"
-        },
-        options: [
-          { id: "a", label: { en: "🦁 Lion", ta: "🦁 சிங்கம்", kn: "🦁 ಸಿಂಹ" }, correct: false },
-          { id: "b", label: { en: "🦘 Kangaroo", ta: "🦘 கங்காரு", kn: "🦘 ಕಾಂಗರೂ" }, correct: true },
-          { id: "c", label: { en: "🐘 Elephant", ta: "🐘 யானை", kn: "🐘 ಆನೆ" }, correct: false }
-        ]
-      },
-      {
-        emoji: "🌉",
-        prompt: {
-          en: "Which world-famous red bridge is just a short drive from Sid & Ani's home in San Ramon?",
-          ta: "சான் ரமோனில் உள்ள சித் & அனி வீட்டிற்கு அருகிலுள்ள உலகப் புகழ்பெற்ற பாலம் எது?",
-          kn: "ಸ್ಯಾನ್ ರಾಮೋನ್ ಹತ್ತಿರವಿರುವ ವಿಶ್ವಪ್ರಸಿದ್ಧ ಸೇತುವೆ ಯಾವುದು?"
-        },
-        options: [
-          { id: "a", label: { en: "🗼 Eiffel Tower", ta: "🗼 ஈபிள் கோபுரம்", kn: "🗼 ಐಫೆಲ್ ಟವರ್" }, correct: false },
-          { id: "b", label: { en: "🌉 Golden Gate Bridge", ta: "🌉 கோல்டன் கேட் பாலம்", kn: "🌉 ಗೋಲ್ಡನ್ ಗೇಟ್ ಸೇತುವೆ" }, correct: true },
-          { id: "c", label: { en: "🏛️ Taj Mahal", ta: "🏛️ தாஜ்மஹால்", kn: "🏛️ ತಾಜ್ ಮಹಲ್" }, correct: false }
-        ]
-      },
-      {
-        emoji: "👶",
-        prompt: {
-          en: "What is a newborn baby's #1 favorite hobby for most of the day?",
-          ta: "புதிதாகப் பிறந்த குழந்தைக்கு நாள் முழுவதும் மிகவும் பிடித்த வேலை எது?",
-          kn: "ನವಜಾತ ಶಿಶುವಿಗೆ ದಿನವಿಡೀ ಅತ್ಯಂತ ಇಷ್ಟವಾದ ಕೆಲಸ ಯಾವುದು?"
-        },
-        options: [
-          { id: "a", label: { en: "🚗 Driving a Car", ta: "🚗 கார் ஓட்டுவது", kn: "🚗 ಕಾರು ಓಡಿಸುವುದು" }, correct: false },
-          { id: "b", label: { en: "📰 Reading the News", ta: "📰 செய்தித்தாள் படிப்பது", kn: "📰 ಪತ್ರಿಕೆ ಓದುವುದು" }, correct: false },
-          { id: "c", label: { en: "😴 Peaceful Sleeping", ta: "😴 நிம்மதியாகத் தூங்குவது", kn: "😴 ಹಾಯಾಗಿ ಮಲಗುವುದು" }, correct: true }
-        ]
-      }
-    ]
-  },
-
-  // 7. AJJA (Sirsi — Kannada UI, Easy) — 4 Fill-in-the-Blank Picture Trivia -> W, A, R, M
+  // 8. AJJA (Sirsi — Kannada) — 7 Questions: 3 BJP Politics + 4 Rare/Exotic Flowers, Fruit & Veg!
   ajja: {
     questions: [
       {
-        emoji: "✨",
+        tag: { en: "Indian Politics · 1/7", kn: "ಭಾರತೀಯ ರಾಜಕೀಯ · 1/7", ta: "அரசியல் · 1/7" },
         prompt: {
-          en: "Fill in the classic rhyme: 'Twinkle, twinkle, little _____!'",
-          ta: "பாடலை நிரப்புக: 'Twinkle, twinkle, little _____!'",
-          kn: "ಪ್ರಸಿದ್ಧ ಪದ್ಯವನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ: 'ಟ್ವಿಂಕಲ್, ಟ್ವಿಂಕಲ್, ಲಿಟಲ್ _____!'"
+          en: "Who is celebrated as the Chief Architect of the Indian Constitution?",
+          kn: "ಭಾರತದ ಸಂವಿಧಾನದ ಶಿಲ್ಪಿ (Architect of the Constitution) ಎಂದು ಯಾರನ್ನು ಕರೆಯಲಾಗುತ್ತದೆ?",
+          ta: "இந்திய அரசியலமைப்பின் சிற்பி என்று அழைக்கப்படுபவர் யார்?"
         },
         options: [
-          { id: "a", label: { en: "⭐ Star", ta: "⭐ நட்சத்திரம் (Star)", kn: "⭐ ನಕ್ಷತ್ರ (Star)" }, correct: true },
-          { id: "b", label: { en: "🍎 Apple", ta: "🍎 ஆப்பிள்", kn: "🍎 ಸೇಬು (Apple)" }, correct: false },
-          { id: "c", label: { en: "🚲 Bicycle", ta: "🚲 சைக்கிள்", kn: "🚲 ಸೈಕಲ್" }, correct: false }
+          { id: "a", label: { en: "Dr. B.R. Ambedkar", kn: "ಡಾ. ಬಿ.ಆರ್. ಅಂಬೇಡ್ಕರ್ (Dr. B.R. Ambedkar)", ta: "டாக்டர் பி.ஆர். அம்பேத்கர்" }, correct: true },
+          { id: "b", label: { en: "Dr. Rajendra Prasad", kn: "ಡಾ. ರಾಜೇಂದ್ರ ಪ್ರಸಾದ್ (Dr. Rajendra Prasad)", ta: "டாக்டர் ராஜேந்திர பிரசாத்" }, correct: false },
+          { id: "c", label: { en: "C. Rajagopalachari", kn: "ಸಿ. ರಾಜಗೋಪಾಲಾಚಾರಿ", ta: "சி. ராஜகோபாலாச்சாரி" }, correct: false }
         ]
       },
       {
-        emoji: "🥭",
+        tag: { en: "Exotic Flower · 2/7", kn: "ಅಪರೂಪದ ಹೂವು · 2/7", ta: "அரிய பூ · 2/7" },
+        img: "./assets/exotic/bird-of-paradise.jpg",
         prompt: {
-          en: "Which delicious golden fruit is celebrated as the 'King of Fruits' in Karnataka?",
-          ta: "கர்நாடகாவிலும் இந்தியாவிலும் 'பழங்களின் ராஜா' என்று அழைக்கப்படும் பழம் எது?",
-          kn: "ಕರ್ನಾಟಕದಲ್ಲಿ 'ಹಣ್ಣುಗಳ ರಾಜ' ಎಂದು ಕರೆಯಲ್ಪಡುವ ಸಿಹಿಯಾದ ಹಣ್ಣು ಯಾವುದು?"
+          en: "Identify this striking exotic flower shaped like a tropical bird:",
+          kn: "ಪಕ್ಷಿಯ ಆಕಾರದಲ್ಲಿರುವ ಈ ಅಪರೂಪದ ಹೂವಿನ ಹೆಸರೇನು?",
+          ta: "பறவை வடிவில் இருக்கும் இந்த அரிய பூவின் பெயர் என்ன?"
         },
         options: [
-          { id: "a", label: { en: "🥕 Carrot", ta: "🥕 கேரட்", kn: "🥕 ಕ್ಯಾರೆಟ್" }, correct: false },
-          { id: "b", label: { en: "🥭 Mango", ta: "🥭 மாம்பழம்", kn: "🥭 ಮಾವಿನ ಹಣ್ಣು (Mango)" }, correct: true },
-          { id: "c", label: { en: "🧅 Onion", ta: "🧅 வெங்காயம்", kn: "🧅 ಈರುಳ್ಳಿ" }, correct: false }
+          { id: "a", label: { en: "Bird of Paradise", kn: "ಬರ್ಡ್ ಆಫ್ ಪ್ಯಾರಡೈಸ್ (Bird of Paradise)", ta: "பேர்ட் ஆஃப் பாரடைஸ் (Bird of Paradise)" }, correct: true },
+          { id: "b", label: { en: "Bleeding Heart", kn: "ಬ್ಲೀಡಿಂಗ್ ಹಾರ್ಟ್ (Bleeding Heart)", ta: "ப்ளீடிங் ஹார்ட்" }, correct: false },
+          { id: "c", label: { en: "Orchid", kn: "ಆರ್ಕಿಡ್ (Orchid)", ta: "ஆர்க்கிட் (Orchid)" }, correct: false }
         ]
       },
       {
-        emoji: "🎵",
+        tag: { en: "Indian Politics · 3/7", kn: "ಭಾರತೀಯ ರಾಜಕೀಯ · 3/7", ta: "அரசியல் · 3/7" },
         prompt: {
-          en: "What sweet, gentle song do grandparents sing to rock a baby to sleep?",
-          ta: "குழந்தையைத் தூங்க வைக்க தாத்தா பாட்டி பாடும் இனிமையான பாடல் எது?",
-          kn: "ಮಗುವನ್ನು ಮಲಗಿಸಲು ಅಜ್ಜ-ಅಜ್ಜಿ ಹಾಡುವ ಮಧುರವಾದ ಹಾಡು ಯಾವುದು?"
+          en: "Which beloved former President of India is famously known as the 'Missile Man of India'?",
+          kn: "ಭಾರತದ 'ಮಿಸೈಲ್ ಮ್ಯಾನ್' (Missile Man) ಎಂದು ಪ್ರಸಿದ್ಧರಾದ ಮಾಜಿ ರಾಷ್ಟ್ರಪತಿ ಯಾರು?",
+          ta: "'இந்தியாவின் ஏவுகணை நாயகன்' என்று அழைக்கப்படும் முன்னாள் குடியரசுத் தலைவர் யார்?"
         },
         options: [
-          { id: "a", label: { en: "🎵 Lullaby (Jo-Jo)", ta: "🎵 தாலாட்டு (Lullaby)", kn: "🎵 ಜೋಗುಳ (Lullaby)" }, correct: true },
-          { id: "b", label: { en: "🥁 Marching Band", ta: "🥁 மேளதாளம்", kn: "🥁 ಬ್ಯಾಂಡ್ ಸೆಟ್" }, correct: false },
-          { id: "c", label: { en: "📢 Alarm Clock", ta: "📢 அலாரம் சத்தம்", kn: "📢 ಅಲಾರಾಂ ಗಂಟೆ" }, correct: false }
+          { id: "a", label: { en: "Dr. S. Radhakrishnan", kn: "ಡಾ. ಎಸ್. ರಾಧಾಕೃಷ್ಣನ್", ta: "டாக்டர் எஸ். ராதாகிருஷ்ணன்" }, correct: false },
+          { id: "b", label: { en: "Dr. A.P.J. Abdul Kalam", kn: "ಡಾ. ಎ.ಪಿ.ಜೆ. ಅಬ್ದುಲ್ ಕಲಾಂ (Abdul Kalam)", ta: "டாக்டர் ஏ.பி.ஜே. அப்துல் கலாம்" }, correct: true },
+          { id: "c", label: { en: "Pranab Mukherjee", kn: "ಪ್ರಣಬ್ ಮುಖರ್ಜಿ", ta: "பிரணாப் முகர்ஜி" }, correct: false }
         ]
       },
       {
-        emoji: "🦢",
+        tag: { en: "Exotic Fruit · 4/7", kn: "ಅಪರೂಪದ ಹಣ್ಣು · 4/7", ta: "அரிய பழம் · 4/7" },
+        img: "./assets/exotic/mangosteen.jpg",
         prompt: {
-          en: "In classic fairy tales, which gentle white bird delivers newborn babies?",
-          ta: "கதைகளில் புதிதாகப் பிறந்த குழந்தையைக் கொண்டு வரும் அழகான பறவை எது?",
-          kn: "ಕಥೆಗಳಲ್ಲಿ ಪುಟ್ಟ ಮಗುವನ್ನು ಹೊತ್ತು ತರುವ ಸುಂದರವಾದ ಹಕ್ಕಿ ಯಾವುದು?"
+          en: "Known as the 'Queen of Tropical Fruits' — identify this purple fruit with snowy-white segments:",
+          kn: "'ಉಷ್ಣವಲಯದ ಹಣ್ಣುಗಳ ರಾಣಿ' ಎನಿಸಿಕೊಂಡ ಈ ನೇರಳೆ ಹಣ್ಣು ಯಾವುದು?",
+          ta: "'பழங்களின் ராணி' என்று அழைக்கப்படும் இந்த ஊதா பழம் எது?"
         },
         options: [
-          { id: "a", label: { en: "🦈 Shark", ta: "🦈 சுறா", kn: "🦈 ಶಾರ್ಕ್" }, correct: false },
-          { id: "b", label: { en: "🐊 Crocodile", ta: "🐊 முதலை", kn: "🐊 ಮೊಸಳೆ" }, correct: false },
-          { id: "c", label: { en: "🦢 Stork", ta: "🦢 கொக்கு (Stork)", kn: "🦢 ಕೊಕ್ಕರೆ (Stork)" }, correct: true }
+          { id: "a", label: { en: "Passion Fruit", kn: "ಪ್ಯಾಶನ್ ಫ್ರೂಟ್ (Passion Fruit)", ta: "பேஷன் ஃப்ரூட்" }, correct: false },
+          { id: "b", label: { en: "Mangosteen", kn: "ಮ್ಯಾಂಗೋಸ್ಟೀನ್ (Mangosteen)", ta: "மங்குஸ்தான் (Mangosteen)" }, correct: true },
+          { id: "c", label: { en: "Star Apple", kn: "ಸ್ಟಾರ್ ಆ್ಯಪಲ್ (Star Apple)", ta: "ஸ்டார் ஆப்பிள்" }, correct: false }
+        ]
+      },
+      {
+        tag: { en: "Indian Politics · 5/7", kn: "ಭಾರತೀಯ ರಾಜಕೀಯ · 5/7", ta: "அரசியல் · 5/7" },
+        prompt: {
+          en: "What is the Upper House of the Parliament of India called?",
+          kn: "ಭಾರತದ ಸಂಸತ್ತಿನ ಮೇಲ್ಮನೆ (Upper House of Parliament) ಯಾವುದು?",
+          ta: "இந்திய நாடாளுமன்றத்தின் மேலவை எது?"
+        },
+        options: [
+          { id: "a", label: { en: "Rajya Sabha", kn: "ರಾಜ್ಯಸಭೆ (Rajya Sabha)", ta: "மாநிலங்களவை (Rajya Sabha)" }, correct: true },
+          { id: "b", label: { en: "Lok Sabha", kn: "ಲೋಕಸಭೆ (Lok Sabha)", ta: "மக்களவை (Lok Sabha)" }, correct: false },
+          { id: "c", label: { en: "Vidhana Parishad", kn: "ವಿಧಾನ ಪರಿಷತ್", ta: "சட்ட மேலவை" }, correct: false }
+        ]
+      },
+      {
+        tag: { en: "Exotic Vegetable · 6/7", kn: "ಅಪರೂಪದ ತರಕಾರಿ · 6/7", ta: "அரிய காய்கறி · 6/7" },
+        img: "./assets/exotic/romanesco.jpg",
+        prompt: {
+          en: "Identify this stunning spiral-patterned exotic green vegetable:",
+          kn: "ವಿಶಿಷ್ಟ ಸುರುಳಿ ಆಕಾರದಲ್ಲಿರುವ ಈ ಅಪರೂಪದ ಹಸಿರು ತರಕಾರಿ ಯಾವುದು?",
+          ta: "சுருள் வடிவில் இருக்கும் இந்த அரிய பச்சை காய்கறி எது?"
+        },
+        options: [
+          { id: "a", label: { en: "Kohlrabi (Navilkosu)", kn: "ನವಿಲುಕೋಸು (Kohlrabi)", ta: "நூல்கோல் (Kohlrabi)" }, correct: false },
+          { id: "b", label: { en: "Romanesco Broccoli", kn: "ರೋಮನೆಸ್ಕೋ ಬ್ರೊಕೊಲಿ (Romanesco)", ta: "ரோமனெஸ்கோ ப்ரோக்கோலி" }, correct: true },
+          { id: "c", label: { en: "Brussels Sprouts", kn: "ಬ್ರಸೆಲ್ಸ್ ಸ್ಪ್ರೌಟ್ಸ್ (Brussels Sprouts)", ta: "பிரஸ்ஸல்ஸ் முளைகள்" }, correct: false }
+        ]
+      },
+      {
+        tag: { en: "Rare Sacred Flower · 7/7", kn: "ಅಪರೂಪದ ಪವಿತ್ರ ಹೂವು · 7/7", ta: "அரிய புனித மலர் · 7/7" },
+        img: "./assets/exotic/brahma-kamala.jpg",
+        prompt: {
+          en: "This rare white flower blooms only at night — identify it:",
+          kn: "ರಾತ್ರಿ ವೇಳೆ ಮಾತ್ರ ಅರಳುವ ಈ ಅಪರೂಪದ ಪವಿತ್ರ ಬಿಳಿ ಹೂವು ಯಾವುದು?",
+          ta: "இரவில் மட்டும் மலரும் இந்த அரிய புனித வெள்ளை மலர் எது?"
+        },
+        options: [
+          { id: "a", label: { en: "Brahma Kamala", kn: "ಬ್ರಹ್ಮ ಕಮಲ (Brahma Kamala)", ta: "பிரம்ம கமலம் (Brahma Kamala)" }, correct: true },
+          { id: "b", label: { en: "Parijata (Night Jasmine)", kn: "ಪಾರಿಜಾತ (Parijata)", ta: "பாரிஜாதம் (Parijata)" }, correct: false },
+          { id: "c", label: { en: "Tuberose (Sugandharaja)", kn: "ಸುಗಂಧರಾಜ (Tuberose)", ta: "சம்பங்கி (Tuberose)" }, correct: false }
         ]
       }
     ]
   },
 
-  // 8. AJJI (Sirsi — Kannada UI, Easy) — 4 Cheerful Emoji Pair Matches -> S, T, A, R
+  // 9. AJJI (Sirsi — Kannada) — 7 Questions: 3 BJP Politics + 4 Different Rare Flowers, Fruit & Veg!
   ajji: {
-    rounds: [
+    questions: [
       {
-        title: {
-          en: "Match the 2 Baby Pairs!",
-          ta: "2 ஜோடி படங்களைப் பொருத்துக!",
-          kn: "2 ಜೋಡಿ ಚಿತ್ರಗಳನ್ನು ಹೊಂದಿಸಿ!"
+        tag: { en: "Karnataka Governance · 1/7", kn: "ಕರ್ನಾಟಕ ಆಡಳಿತ · 1/7", ta: "அரசியல் · 1/7" },
+        prompt: {
+          en: "What is the iconic granite building in Bengaluru that houses the Karnataka State Legislature?",
+          kn: "ಕರ್ನಾಟಕದ ವಿಧಾನಸಭೆ ಇರುವ ಬೆಂಗಳೂರಿನ ಭವ್ಯ ಐತಿಹಾಸಿಕ ಕಟ್ಟಡ ಯಾವುದು?",
+          ta: "கர்நாடக சட்டமன்றம் அமைந்துள்ள பெங்களூரின் புகழ்பெற்ற கட்டிடம் எது?"
         },
-        pairs: [
-          { id: "bottle", emoji: "🍼", label: { en: "Milk", ta: "பால்", kn: "ಹಾಲು" } },
-          { id: "baby", emoji: "👶", label: { en: "Baby", ta: "குழந்தை", kn: "ಮಗು" } }
+        options: [
+          { id: "a", label: { en: "Vidhana Soudha", kn: "ವಿಧಾನ ಸೌಧ (Vidhana Soudha)", ta: "விதான சவுதா (Vidhana Soudha)" }, correct: true },
+          { id: "b", label: { en: "Mysuru Palace", kn: "ಮೈಸೂರು ಅರಮನೆ (Mysuru Palace)", ta: "மைசூர் அரண்மனை" }, correct: false },
+          { id: "c", label: { en: "Lalbagh Glass House", kn: "ಲಾಲ್‌ಬಾಗ್ ಗಾಜಿನ ಮನೆ", ta: "லால்பாக் கண்ணாடி மாளிகை" }, correct: false }
         ]
       },
       {
-        title: {
-          en: "Match the Night Sky Pairs!",
-          ta: "வானத்து ஜோடிகளைப் பொருத்துக!",
-          kn: "ಆಕಾಶದ ಜೋಡಿಗಳನ್ನು ಹೊಂದಿಸಿ!"
+        tag: { en: "Rare Flower · 2/7", kn: "ಅಪರೂಪದ ಹೂವು · 2/7", ta: "அரிய பூ · 2/7" },
+        img: "./assets/exotic/krishna-kamala.jpg",
+        prompt: {
+          en: "Identify this intricate purple crown-shaped vine flower:",
+          kn: "ವಿಶಿಷ್ಟ ನೇರಳೆ ಕಿರೀಟದಂತಿರುವ ಈ ಬಳ್ಳಿ ಹೂವಿನ ಹೆಸರೇನು?",
+          ta: "ஊதா கிரீடம் போல் தோன்றும் இந்த அரிய கொடி மலர் எது?"
         },
-        pairs: [
-          { id: "moon", emoji: "🌙", label: { en: "Moon", ta: "நிலா", kn: "ಚಂದ್ರ" } },
-          { id: "star", emoji: "⭐", label: { en: "Star", ta: "நட்சத்திரம்", kn: "ನಕ್ಷತ್ರ" } }
+        options: [
+          { id: "a", label: { en: "Blue Pea (Shankhapushpa)", kn: "ಶಂಖಪುಷ್ಪ (Shankhapushpa)", ta: "சங்குப்பூ (Shankhapushpa)" }, correct: false },
+          { id: "b", label: { en: "Krishna Kamala (Passion Flower)", kn: "ಕೃಷ್ಣ ಕಮಲ (Passion Flower)", ta: "கிருஷ்ண கமலம் (Passion Flower)" }, correct: true },
+          { id: "c", label: { en: "Bluebell", kn: "ಬ್ಲೂಬೆಲ್ (Bluebell)", ta: "ப்ளூபெல்" }, correct: false }
         ]
       },
       {
-        title: {
-          en: "Match the Playtime Pairs!",
-          ta: "விளையாட்டு ஜோடிகளைப் பொருத்துக!",
-          kn: "ಆಟಿಕೆ ಜೋಡಿಗಳನ್ನು ಹೊಂದಿಸಿ!"
+        tag: { en: "Indian Politics · 3/7", kn: "ಭಾರತೀಯ ರಾಜಕೀಯ · 3/7", ta: "அரசியல் · 3/7" },
+        prompt: {
+          en: "Who is famously honored as the 'Iron Man of India' for uniting over 560 princely states?",
+          kn: "560ಕ್ಕೂ ಹೆಚ್ಚು ಸಂಸ್ಥಾನಗಳನ್ನು ಒಗ್ಗೂಡಿಸಿದ 'ಭಾರತದ ಉಕ್ಕಿನ ಮನುಷ್ಯ' (Iron Man of India) ಯಾರು?",
+          ta: "'இந்தியாவின் இரும்பு மனிதர்' என்று போற்றப்படுபவர் யார்?"
         },
-        pairs: [
-          { id: "teddy", emoji: "🧸", label: { en: "Teddy", ta: "பொம்மை", kn: "ಗೊಂಬೆ" } },
-          { id: "gift", emoji: "🎁", label: { en: "Gift", ta: "பரிசு", kn: "ಉಡುಗೊರೆ" } }
+        options: [
+          { id: "a", label: { en: "Sardar Vallabhbhai Patel", kn: "ಸರ್ದಾರ್ ವಲ್ಲಭಭಾಯಿ ಪಟೇಲ್ (Sardar Patel)", ta: "சர்தார் வல்லபபாய் படேல்" }, correct: true },
+          { id: "b", label: { en: "Subhas Chandra Bose", kn: "ಸುಭಾಷ್ ಚಂದ್ರ ಬೋಸ್", ta: "சுபாஷ் சந்திர போஸ்" }, correct: false },
+          { id: "c", label: { en: "Lal Bahadur Shastri", kn: "ಲಾಲ್ ಬಹದ್ದೂರ್ ಶಾಸ್ತ್ರಿ", ta: "லால் பகதூர் சாஸ்திரி" }, correct: false }
         ]
       },
       {
-        title: {
-          en: "Match the Royal Love Pairs!",
-          ta: "அன்பு & மகுடம் ஜோடிகளைப் பொருத்துக!",
-          kn: "ಪ್ರೀತಿ ಮತ್ತು ಕಿರೀಟ ಜೋಡಿ ಹೊಂದಿಸಿ!"
+        tag: { en: "Exotic Fruit · 4/7", kn: "ಅಪರೂಪದ ಹಣ್ಣು · 4/7", ta: "அரிய பழம் · 4/7" },
+        img: "./assets/exotic/rambutan.jpg",
+        prompt: {
+          en: "Careful — don't confuse it with Lychee! Identify this spiky red exotic fruit:",
+          kn: "ಲಿಚಿ ಹಣ್ಣಿನಂತೆ ಕಾಣುವ, ಹೊರಗೆ ಮೃದು ಮುಳ್ಳುಗಳಿರುವ ಈ ಅಪರೂಪದ ಹಣ್ಣು ಯಾವುದು?",
+          ta: "லிச்சி போல் தோன்றும் இந்த மென்மையான முட்கள் கொண்ட பழம் எது?"
         },
-        pairs: [
-          { id: "crown", emoji: "👑", label: { en: "Crown", ta: "மகுடம்", kn: "ಕಿರೀಟ" } },
-          { id: "heart", emoji: "❤️", label: { en: "Love", ta: "அன்பு", kn: "ಪ್ರೀತಿ" } }
+        options: [
+          { id: "a", label: { en: "Lychee", kn: "ಲಿಚಿ (Lychee)", ta: "லிச்சி (Lychee)" }, correct: false },
+          { id: "b", label: { en: "Rambutan", kn: "ರಂಬುಟಾನ್ (Rambutan)", ta: "ரம்புட்டான் (Rambutan)" }, correct: true },
+          { id: "c", label: { en: "Dragon Fruit", kn: "ಡ್ರ್ಯಾಗನ್ ಫ್ರೂಟ್ (Dragon Fruit)", ta: "டிராகன் பழம்" }, correct: false }
+        ]
+      },
+      {
+        tag: { en: "Indian Politics · 5/7", kn: "ಭಾರತೀಯ ರಾಜಕೀಯ · 5/7", ta: "அரசியல் · 5/7" },
+        prompt: {
+          en: "Which historic Lok Sabha constituency does Prime Minister Narendra Modi represent?",
+          kn: "ಪ್ರಧಾನಿ ನರೇಂದ್ರ ಮೋದಿ ಅವರು ಲೋಕಸಭೆಯಲ್ಲಿ ಯಾವ ಪ್ರಸಿದ್ಧ ಕ್ಷೇತ್ರವನ್ನು ಪ್ರತಿನಿಧಿಸುತ್ತಾರೆ?",
+          ta: "பிரதமர் நரேந்திர மோடி மக்களவையில் எந்தத் தொகுதியைப் பிரதிநிதித்துவப்படுத்துகிறார்?"
+        },
+        options: [
+          { id: "a", label: { en: "Jaipur", kn: "ಜೈಪುರ (Jaipur)", ta: "ஜெய்ப்பூர்" }, correct: false },
+          { id: "b", label: { en: "Varanasi", kn: "ವಾರಾಣಸಿ (Varanasi)", ta: "வாரணாசி (Varanasi)" }, correct: true },
+          { id: "c", label: { en: "Lucknow", kn: "ಲಕ್ನೋ (Lucknow)", ta: "லக்னோ" }, correct: false }
+        ]
+      },
+      {
+        tag: { en: "Exotic Vegetable · 6/7", kn: "ಅಪರೂಪದ ತರಕಾರಿ · 6/7", ta: "அரிய காய்கறி · 6/7" },
+        img: "./assets/exotic/artichoke.jpg",
+        prompt: {
+          en: "Identify this sculpted Mediterranean edible flower-bud vegetable:",
+          kn: "ಹೂವಿನ ಮೊಗ್ಗಿನಂತಿರುವ ಈ ಅಪರೂಪದ ವಿದೇಶಿ ತರಕಾರಿಯ ಹೆಸರೇನು?",
+          ta: "மொட்டு வடிவில் உள்ள இந்த அரிய காய்கறியின் பெயர் என்ன?"
+        },
+        options: [
+          { id: "a", label: { en: "Globe Artichoke", kn: "ಆರ್ಟಿಚೋಕ್ (Artichoke)", ta: "ஆர்டிசோக் (Artichoke)" }, correct: true },
+          { id: "b", label: { en: "Fennel Bulb", kn: "ಸೋಂಪು ಗೆಡ್ಡೆ (Fennel Bulb)", ta: "பெருஞ்சீரகக் கிழங்கு" }, correct: false },
+          { id: "c", label: { en: "Asparagus", kn: "ಆಸ್ಪ್ಯಾರಗಸ್ (Asparagus)", ta: "அஸ்பாரகஸ்" }, correct: false }
+        ]
+      },
+      {
+        tag: { en: "Rare Sacred Flower · 7/7", kn: "ಅಪರೂಪದ ಪವಿತ್ರ ಹೂವು · 7/7", ta: "அரிய புனித மலர் · 7/7" },
+        img: "./assets/exotic/nagalinga.jpg",
+        prompt: {
+          en: "Famous in South Indian Shiva temples for its cobra-hood shape — identify this rare flower:",
+          kn: "ನಾಗರಹಾವಿನ ಹೆಡೆಯ ಆಕಾರದಂತಿದ್ದು ಶಿವನ ದೇವಾಲಯಗಳಲ್ಲಿ ಪ್ರಸಿದ್ಧವಾದ ಈ ಹೂವು ಯಾವುದು?",
+          ta: "நாகப் பாம்பு படம் எடுப்பது போல் இருக்கும் இந்த சிவாலயப் புனித மலர் எது?"
+        },
+        options: [
+          { id: "a", label: { en: "Flame of the Forest (Muttuga)", kn: "ಮುತ್ತುಗ (Flame of the Forest)", ta: "புரசம் பூ" }, correct: false },
+          { id: "b", label: { en: "Nagalinga Pushpa (Cannonball Flower)", kn: "ನಾಗಲಿಂಗ ಪುಷ್ಪ (Nagalinga Pushpa)", ta: "நாகலிங்கப் பூ (Nagalinga Pushpa)" }, correct: true },
+          { id: "c", label: { en: "Parijata", kn: "ಪಾರಿಜಾತ (Parijata)", ta: "பாரிஜாதம்" }, correct: false }
         ]
       }
     ]
   }
 };
 
-// Build cell lookup map for rendering the 9x11 crossword cleanly
-export function buildCrosswordMeta() {
-  const cells = {};
-  for (const p of PLAYERS) {
-    for (let i = 0; i < p.word.length; i++) {
-      const r = p.row + (p.dir === "down" ? i : 0);
-      const c = p.col + (p.dir === "across" ? i : 0);
-      const key = `${r},${c}`;
-      if (!cells[key]) {
-        cells[key] = {
-          r,
-          c,
-          ch: p.word[i],
-          owners: [],
-          clueNumbers: []
-        };
-      }
-      cells[key].owners.push({ playerId: p.id, index: i, color: p.color });
-      if (i === 0) {
-        cells[key].clueNumbers.push({ num: p.clueNumber, playerId: p.id, color: p.color });
-      }
-    }
-  }
-  return cells;
-}
-
-export const CROSSWORD_CELLS = buildCrosswordMeta();
-
-// Sample simulation predictions & baby names (for quick 1-click Simulator preview!)
+// Sample simulation predictions & baby names (all 9 players!)
 export const SIM_SAMPLE_DATA = {
+  revati: { prediction: "girl", boyName: "Kabir", girlName: "Aadhya" },
   doddappa: { prediction: "boy", boyName: "Aarav", girlName: "Ananya" },
   doddamma: { prediction: "girl", boyName: "Vihaan", girlName: "Diya" },
   paati: { prediction: "boy", boyName: "Karthik", girlName: "Meenakshi" },
